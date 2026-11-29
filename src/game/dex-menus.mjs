@@ -148,7 +148,7 @@ Object.assign(Game.prototype, {
     const names = [];
     for (const mapId of Object.keys(MAPS)) {
       const m = MAPS[mapId];
-      if (m.encounters && m.encounters.table.some((e) => e.species === id) && !names.includes(m.name)) names.push(m.name);
+      if (m.encounters && (m.encounters.table || []).some((e) => e.species === id) && !names.includes(m.name)) names.push(m.name);
     }
     return names;
   },
@@ -348,7 +348,7 @@ Object.assign(Game.prototype, {
     const g = this;
     const items = Object.keys(MAPS).filter((id) => MAPS[id].encounters).map((id) => {
       const map = MAPS[id];
-      const species = [...new Set(map.encounters.table.map((e) => e.species))];
+      const species = [...new Set((map.encounters.table || []).map((e) => e.species))];
       const n = species.filter((s) => g.state.dex.caught[SPECIES[s].dexNo]).length;
       return { label: map.name + ' — ' + n + '/' + species.length + ' caught', value: id };
     });
@@ -356,7 +356,7 @@ Object.assign(Game.prototype, {
     g.ui.showMenu('Dex — Areas', items, (v) => {
       if (!v || v === 'back') { g.openDex(filter); return; }
       const map = MAPS[v];
-      const rows = map.encounters.table.map((e) => {
+      const rows = (map.encounters.table || []).map((e) => {
         const sp = SPECIES[e.species];
         const c = g.state.dex.caught[sp.dexNo], s = g.state.dex.seen[sp.dexNo];
         return { label: (c || s ? sp.name : '???') + '  Lv' + e.min + '-' + e.max + (c ? ' [CAUGHT]' : s ? ' [SEEN]' : ''), value: null, disabled: true };

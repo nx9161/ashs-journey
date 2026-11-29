@@ -1462,7 +1462,7 @@ export class OverworldScene {
   areaCompletion() {
     const g = this.game;
     if (!this.map.encounters) return null;
-    const species = [...new Set(this.map.encounters.table.map((e) => e.species))];
+    const species = [...new Set((this.map.encounters.table || []).map((e) => e.species))];
     const caught = species.filter((s) => g.state.dex.caught[SPECIES[s].dexNo]).length;
     return { caught, total: species.length };
   }
