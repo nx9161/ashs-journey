@@ -32,7 +32,8 @@ const GROUPS = {
     T('branding-checks.mjs'),
     T('char-design-checks.mjs'), T('cheat-shop-checks.mjs'),
     T('cutscene-panel-checks.mjs'),
-    T('design-depth-checks.mjs'), T('fidelity-checks.mjs'),
+    T('design-depth-checks.mjs'), T('dungeon-encounters-checks.mjs'),
+    T('fidelity-checks.mjs'),
     T('frontier-checks.mjs'), T('gym-identity-checks.mjs'),
     T('hoenn-contest-checks.mjs'),
     T('hoenn-legendary-checks.mjs'), T('hoenn-story-checks.mjs'),
@@ -52,7 +53,8 @@ const GROUPS = {
     T('rejuv-phase5-checks.mjs'), T('rejuv-phase6-checks.mjs'),
     T('qa-changed-flows.mjs'), T('seasons-checks.mjs'),
     T('sinnoh-checks.mjs'), T('sinnoh-legendary-checks.mjs'),
-    T('sinnoh-story-checks.mjs'), T('title-guard-checks.mjs'),
+    T('sinnoh-story-checks.mjs'), T('talk-trainer-checks.mjs'),
+    T('title-guard-checks.mjs'),
     T('viewport-matrix-checks.mjs'),
     T('campaign-smoke.mjs'), T('audit-headless.mjs'),
   ],
@@ -62,6 +64,7 @@ const GROUPS = {
     S('audit-start-positions.mjs'), S('audit-warp-tiles.mjs'),
     S('audit-shared-interiors.mjs'), S('audit-nearest-center.mjs'),
     S('audit-warp-landings.mjs'), S('audit-hm-grants.mjs'),
+    S('audit-encounter-tables.mjs'),
   ],
   // Known-red at the W2 baseline (counts in checks.yml). They RUN on every
   // push so their state is never silent again, but they do not block.
