@@ -1332,12 +1332,13 @@ export function partnerLookFrames(doc) {
 // Presentation only: nothing here reads or writes game state.
 const TILE_ART = {
   tree: 'tile-tree', path: 'tile-path', grass: 'tile-grass',
-  // Premium+ W0 (TX-1 prerequisite): grassground — grass-texture ground
-  // with NO encounter behaviour. Encounter code keys on the map CHAR
-  // (',' only; see overworld.mjs onStep / overworld-systems.mjs
-  // sysEncounterStep), and grassground's char '_' is in none of those
-  // branches, so dressing a cell grassground can never create or remove
-  // an encounter. W5 does the re-dress; W0 only wires the kind.
+  // Premium+ W0 (TX-1 prerequisite): grassground — grass-texture ground.
+  // Encounter law (skills-audit fix wave 2, 2026-11-29): the tall-grass
+  // branch keys on tile KIND via TALL_GRASS_KINDS (tiles.mjs), and
+  // grassground is a member — so on a map carrying a land encounter
+  // table, dressing a cell grassground creates encounter ground, and
+  // on a map with no land table it changes nothing. W5 does the
+  // re-dress; W0 only wires the kind.
   grassground: 'tile-grassground',
   house: 'tile-house', door: 'tile-door', sign: 'tile-sign',
   gymwall: 'tile-gymwall', gymdoor: 'tile-gymdoor', centerdoor: 'tile-centerdoor',

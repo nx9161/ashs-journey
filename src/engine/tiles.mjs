@@ -4,9 +4,15 @@
 
 export const TILE_CHARS = {
   '#': 'tree', '.': 'path', ',': 'grass', '~': 'water',
-  // Premium+ W0 (TX-1 prerequisite): '_' = grassground — grass texture,
-  // no encounters (encounter branches key on ',' / '~' / 'W' / '.' / 'R'
-  // only). Walkable ground; W5 re-dresses path cells with it.
+  // Premium+ W0 (TX-1 prerequisite): '_' = grassground — grass texture.
+  // Walkable ground; W5 re-dresses path cells with it. Encounter law
+  // (skills-audit fix wave 2, 2026-11-29): grassground is a member of
+  // TALL_GRASS_KINDS, so on a map that carries a land encounter table
+  // it rolls encounters exactly like ',' grass; on a map with no land
+  // table it stays inert. Dressing a cell grassground on a
+  // table-carrying map therefore DOES create encounter ground — the
+  // census gate (audit-encounter-tables) keeps table and terrain in
+  // step.
   '_': 'grassground',
   'H': 'house', 'D': 'door', 'S': 'sign', 'G': 'gymwall',
   'E': 'gymdoor', 'C': 'centerdoor', 'F': 'flower', 'R': 'rock',
@@ -5297,3 +5303,20 @@ export const ALL_FLOOR_KINDS = new Set([
   WD9_KIND_DEFS,
   WD_KIND_DEFS,
 ].flatMap((defs) => defs.filter(([, c]) => c === 'floor').map(([k]) => k)));
+
+// TALL_GRASS_KINDS (skills-audit fix wave 2, 2026-11-29): the tile
+// kinds the overworld's tall-grass encounter branch triggers on,
+// matched by KIND (TILE_CHARS) like the dungeon branch matches
+// ALL_FLOOR_KINDS — 'grass' is the legacy ',' patch, 'grassground'
+// is the '_' meadow ground the later regions dress their wild
+// fields in. The branch is double-gated by the map carrying a land
+// table, so kind-matching alone ignites nothing: a map with no
+// table (towns, frontierhub) stays quiet on this ground, and a map
+// whose table was dead only because its grass is grassground (Lake
+// of Rage, authored with '_' from its first commit) rolls again.
+// The engine (overworld.mjs base branch, overworld-systems.mjs
+// safari branch) and scripts/audit-encounter-tables.mjs both
+// consume THIS set. tropgrass ('ẟ') is deliberately NOT a member:
+// its encounter intent is unverified (the census prints it as a
+// disclosure, never a trigger).
+export const TALL_GRASS_KINDS = new Set(['grass', 'grassground']);
