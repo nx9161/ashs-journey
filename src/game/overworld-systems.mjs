@@ -1641,6 +1641,21 @@ Object.assign(OverworldScene.prototype, {
     // ADR-025 §2: a beaten gym leader whose Town Tale is complete runs
     // the bond talk. Placed after the tale hook (first claim is hers).
     if (npc.trainer) { if (this.leaderBondTalk(npc)) return true; }
+    // Talk-to-trainer guard (skills-audit fix wave, 2026-11-29): a
+    // battle-ready trainer must never be swallowed by the generic
+    // claims below (event / pc / mart / services). Every branch ABOVE
+    // this line that can own a trainer is a designed battle or story
+    // flow — the spar coach, the region actor runners, tale actors
+    // (whose stages decline at the battle point by their own law),
+    // and the post-badge bond talk (which itself declines unless the
+    // leader is beaten). The branches below are generic talk and
+    // services: before this guard, any NPC carrying both `trainer`
+    // and one of those fields had its battle silently eaten by the
+    // talk path — sight challenges bypass sysNpc entirely, which is
+    // why headless sight tests never saw the class. Declining here
+    // lets tryInteract's trainer branch start the battle. Beaten
+    // trainers fall through to their normal post-battle talk.
+    if (npc.trainer && TRAINERS[npc.trainer] && !g.state.story.flags['beat_' + npc.trainer]) return false;
     if (npc.event) {
       if (!g.state.story.flags['evdone_' + npc.event]) {
         g.state.story.flags['evdone_' + npc.event] = true;
