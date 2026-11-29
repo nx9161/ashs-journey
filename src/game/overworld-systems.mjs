@@ -6,7 +6,22 @@
 // Attached to OverworldScene.prototype; overworld.mjs calls the sys* hooks.
 
 import { MAPS, TRAINERS, WALKABLE } from '../data/maps.mjs';
-import { TILE_CHARS } from '../engine/tiles.mjs';
+import { TILE_CHARS, ALL_FLOOR_KINDS } from '../engine/tiles.mjs';
+
+// Dungeon-floor test for the encounter branch (cave-encounters fix,
+// 2026-11-18). The cave branch keyed on the raw glyphs '.'/'R', but the
+// NO-SAME-KIT re-dressing replaced those floors with per-map floor
+// KINDS, so no dungeon table could fire (run 5 SEV-1, BUG-010/012).
+// The safari branch already matches by kind; this does the same,
+// against ALL_FLOOR_KINDS (tiles.mjs's union of every 'floor'-
+// classified kind) plus the base floor kinds, which live in the
+// TILE_CHARS literal and in no *_KIND_DEFS family.
+const BASE_FLOOR_KINDS = new Set(['cavefloor', 'towerfloor', 'silphfloor', 'plantfloor', 'housefloor']);
+function isDungeonFloor(ch) {
+  if (ch === '.' || ch === 'R') return true; // legacy triggers, preserved
+  const kind = TILE_CHARS[ch];
+  return !!kind && (BASE_FLOOR_KINDS.has(kind) || ALL_FLOOR_KINDS.has(kind));
+}
 import { SPECIES, DEX_TOTAL } from '../data/species.mjs';
 import { MOVES } from '../data/moves.mjs';
 import { ITEMS, BADGE_SETS, HM_GRANTS } from '../data/items.mjs';
@@ -678,7 +693,16 @@ Object.assign(OverworldScene.prototype, {
     // zone). The Arden session's set is ['safari'], as shipped.
     if (saf && (saf.maps || ['safari']).includes(this.mapId) && (t === ',' || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
     else if (this.surfing && (t === '~' || t === 'W') && enc.water) { table = enc.water; rate = enc.waterRate || 0.08; }
-    else if (enc.cave && (t === '.' || t === 'R')) { table = enc.table; rate = enc.rate; }
+    // Dungeon encounters: any dungeon-gated map (the Arden cave flag,
+    // or an indoor/underwater map) on a dungeon floor tile, matched by
+    // tile KIND like the safari branch above. The map gate is
+    // load-bearing: floor-class kinds are also the town/route ground
+    // families, so kind-matching alone would ignite every town and
+    // route; gated, the branch can only fire inside a dungeon. This
+    // one branch is what makes the 10 Arden cave:true maps and every
+    // later-region dungeon (Dragon's Den included — an indoor map
+    // with no cave flag) roll their floor tables again.
+    else if (enc.table && (enc.cave || this.map.indoor || this.map.underwater) && isDungeonFloor(t)) { table = enc.table; rate = enc.rate; }
     if (!table) return false;
     if (!roll(rate, g.rng.encounter)) return false;
     const spId = pickWeighted(table.map((e) => [e.weight, e.species]), g.rng.encounter);
