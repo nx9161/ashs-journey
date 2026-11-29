@@ -7049,6 +7049,122 @@ function buildTileCache(doc) {
   }
   return cache;
 }
+// ALL_FLOOR_KINDS (cave-encounters fix, 2026-11-18): the union of
+// every kind classified 'floor' across all *_KIND_DEFS families in
+// this module (949 kinds, 109 families, zero class conflicts — the
+// encounter engine and its audit both consume THIS set, so a future
+// family must be added here or the audit fails on its dungeons).
+const ALL_FLOOR_KINDS = new Set([
+  G0_KIND_DEFS,
+  G2_KIND_DEFS,
+  GYMID1_KIND_DEFS,
+  GYMID2_KIND_DEFS,
+  GYMID3_KIND_DEFS,
+  GYMID4_KIND_DEFS,
+  GYMID5_KIND_DEFS,
+  H3B_KIND_DEFS,
+  H3_KIND_DEFS,
+  J3_KIND_DEFS,
+  O1_KIND_DEFS,
+  S3B_KIND_DEFS,
+  S3_KIND_DEFS,
+  T14_KIND_DEFS,
+  T15_KIND_DEFS,
+  T17_KIND_DEFS,
+  T1_KIND_DEFS,
+  T23_KIND_DEFS,
+  T24_KIND_DEFS,
+  T25_KIND_DEFS,
+  T26_KIND_DEFS,
+  T27_KIND_DEFS,
+  T28_KIND_DEFS,
+  T29_KIND_DEFS,
+  T30_KIND_DEFS,
+  T31_KIND_DEFS,
+  T32_KIND_DEFS,
+  T33_KIND_DEFS,
+  T34_KIND_DEFS,
+  T35_KIND_DEFS,
+  T36_KIND_DEFS,
+  T37_KIND_DEFS,
+  T38_KIND_DEFS,
+  T39_KIND_DEFS,
+  T3_KIND_DEFS,
+  T40_KIND_DEFS,
+  T41_KIND_DEFS,
+  T42_KIND_DEFS,
+  T43_KIND_DEFS,
+  T44_KIND_DEFS,
+  T45_KIND_DEFS,
+  T46_KIND_DEFS,
+  T47_KIND_DEFS,
+  T48_KIND_DEFS,
+  T49_KIND_DEFS,
+  T50_KIND_DEFS,
+  T51_KIND_DEFS,
+  T52_KIND_DEFS,
+  T53_KIND_DEFS,
+  T54_KIND_DEFS,
+  T55_KIND_DEFS,
+  T56_KIND_DEFS,
+  T57_KIND_DEFS,
+  T58_KIND_DEFS,
+  T59_KIND_DEFS,
+  T60_KIND_DEFS,
+  T61_KIND_DEFS,
+  T62_KIND_DEFS,
+  T63_KIND_DEFS,
+  T64_KIND_DEFS,
+  T65_KIND_DEFS,
+  T6_KIND_DEFS,
+  T7_KIND_DEFS,
+  T9_KIND_DEFS,
+  W15CH_KIND_DEFS,
+  W15NL_KIND_DEFS,
+  W15T1_KIND_DEFS,
+  W15T3_KIND_DEFS,
+  W15T4_KIND_DEFS,
+  W17AA_KIND_DEFS,
+  W17AB_KIND_DEFS,
+  W17AC_KIND_DEFS,
+  W17AD_KIND_DEFS,
+  W17A_KIND_DEFS,
+  W17B_KIND_DEFS,
+  W17C_KIND_DEFS,
+  W17D_KIND_DEFS,
+  W17E_KIND_DEFS,
+  W17F_KIND_DEFS,
+  W17G_KIND_DEFS,
+  W17H_KIND_DEFS,
+  W17I_KIND_DEFS,
+  W17J_KIND_DEFS,
+  W17K_KIND_DEFS,
+  W17L_KIND_DEFS,
+  W17M_KIND_DEFS,
+  W17N_KIND_DEFS,
+  W17O_KIND_DEFS,
+  W17P_KIND_DEFS,
+  W17Q_KIND_DEFS,
+  W17R_KIND_DEFS,
+  W17S_KIND_DEFS,
+  W17T_KIND_DEFS,
+  W17U_KIND_DEFS,
+  W17V_KIND_DEFS,
+  W17W_KIND_DEFS,
+  W17X_KIND_DEFS,
+  W17Y_KIND_DEFS,
+  W17Z_KIND_DEFS,
+  W6_KIND_DEFS,
+  WD10_KIND_DEFS,
+  WD3_KIND_DEFS,
+  WD4_KIND_DEFS,
+  WD5_KIND_DEFS,
+  WD6_KIND_DEFS,
+  WD7_KIND_DEFS,
+  WD8_KIND_DEFS,
+  WD9_KIND_DEFS,
+  WD_KIND_DEFS,
+].flatMap((defs) => defs.filter(([, c]) => c === 'floor').map(([k]) => k)));
 
 
 // ---- src/engine/sprites.mjs ----
@@ -204760,6 +204876,21 @@ class EvolutionScene {
 // Attached to OverworldScene.prototype; overworld.mjs calls the sys* hooks.
 
 
+// Dungeon-floor test for the encounter branch (cave-encounters fix,
+// 2026-11-18). The cave branch keyed on the raw glyphs '.'/'R', but the
+// NO-SAME-KIT re-dressing replaced those floors with per-map floor
+// KINDS, so no dungeon table could fire (run 5 SEV-1, BUG-010/012).
+// The safari branch already matches by kind; this does the same,
+// against ALL_FLOOR_KINDS (tiles.mjs's union of every 'floor'-
+// classified kind) plus the base floor kinds, which live in the
+// TILE_CHARS literal and in no *_KIND_DEFS family.
+const BASE_FLOOR_KINDS = new Set(['cavefloor', 'towerfloor', 'silphfloor', 'plantfloor', 'housefloor']);
+function isDungeonFloor(ch) {
+  if (ch === '.' || ch === 'R') return true; // legacy triggers, preserved
+  const kind = TILE_CHARS[ch];
+  return !!kind && (BASE_FLOOR_KINDS.has(kind) || ALL_FLOOR_KINDS.has(kind));
+}
+
 const BOX_COUNT = 12;
 const BOX_CAP = 30; // UI v2.4: Platinum's 30 — matches the save validator's limit (was 20)
 const FOSSIL_OF = { helixfossil: 'omanyte', domefossil: 'kabuto', oldamber: 'aerodactyl' };
@@ -205395,7 +205526,16 @@ Object.assign(OverworldScene.prototype, {
     // zone). The Arden session's set is ['safari'], as shipped.
     if (saf && (saf.maps || ['safari']).includes(this.mapId) && (t === ',' || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
     else if (this.surfing && (t === '~' || t === 'W') && enc.water) { table = enc.water; rate = enc.waterRate || 0.08; }
-    else if (enc.cave && (t === '.' || t === 'R')) { table = enc.table; rate = enc.rate; }
+    // Dungeon encounters: any dungeon-gated map (the Arden cave flag,
+    // or an indoor/underwater map) on a dungeon floor tile, matched by
+    // tile KIND like the safari branch above. The map gate is
+    // load-bearing: floor-class kinds are also the town/route ground
+    // families, so kind-matching alone would ignite every town and
+    // route; gated, the branch can only fire inside a dungeon. This
+    // one branch is what makes the 10 Arden cave:true maps and every
+    // later-region dungeon (Dragon's Den included — an indoor map
+    // with no cave flag) roll their floor tables again.
+    else if (enc.table && (enc.cave || this.map.indoor || this.map.underwater) && isDungeonFloor(t)) { table = enc.table; rate = enc.rate; }
     if (!table) return false;
     if (!roll(rate, g.rng.encounter)) return false;
     const spId = pickWeighted(table.map((e) => [e.weight, e.species]), g.rng.encounter);
@@ -206334,6 +206474,21 @@ Object.assign(OverworldScene.prototype, {
     // ADR-025 §2: a beaten gym leader whose Town Tale is complete runs
     // the bond talk. Placed after the tale hook (first claim is hers).
     if (npc.trainer) { if (this.leaderBondTalk(npc)) return true; }
+    // Talk-to-trainer guard (skills-audit fix wave, 2026-11-29): a
+    // battle-ready trainer must never be swallowed by the generic
+    // claims below (event / pc / mart / services). Every branch ABOVE
+    // this line that can own a trainer is a designed battle or story
+    // flow — the spar coach, the region actor runners, tale actors
+    // (whose stages decline at the battle point by their own law),
+    // and the post-badge bond talk (which itself declines unless the
+    // leader is beaten). The branches below are generic talk and
+    // services: before this guard, any NPC carrying both `trainer`
+    // and one of those fields had its battle silently eaten by the
+    // talk path — sight challenges bypass sysNpc entirely, which is
+    // why headless sight tests never saw the class. Declining here
+    // lets tryInteract's trainer branch start the battle. Beaten
+    // trainers fall through to their normal post-battle talk.
+    if (npc.trainer && TRAINERS[npc.trainer] && !g.state.story.flags['beat_' + npc.trainer]) return false;
     if (npc.event) {
       if (!g.state.story.flags['evdone_' + npc.event]) {
         g.state.story.flags['evdone_' + npc.event] = true;
