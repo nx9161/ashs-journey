@@ -3473,7 +3473,6 @@ export const MAPS5 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
@@ -3631,7 +3630,6 @@ export const MAPS5 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
@@ -3789,7 +3787,6 @@ export const MAPS5 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
@@ -3911,7 +3908,6 @@ export const MAPS5 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
