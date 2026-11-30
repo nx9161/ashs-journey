@@ -29,6 +29,7 @@ const GROUPS = {
   suites: [
     T('actor-lifecycle-checks.mjs'), T('arc-foundation-checks.mjs'),
     T('battle-model-checks.mjs'), T('battle-ground-checks.mjs'),
+    T('battle-ai-checks.mjs'),
     T('branding-checks.mjs'),
     T('char-design-checks.mjs'), T('cheat-shop-checks.mjs'),
     T('cutscene-panel-checks.mjs'),

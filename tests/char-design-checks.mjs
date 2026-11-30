@@ -2,8 +2,12 @@
 // (War Room Wave W-CHAR2, NO-SAME-KIT fix sequence #7; C6 townsfolk
 // section added by W-CHAR3, fix sequence #8). Run:
 //   node tests/char-design-checks.mjs                  (exit 1 on failure)
-//   node tests/char-design-checks.mjs --write-snapshot (T0 only: regenerate
-//                                                       the invariant baseline)
+//   node tests/char-design-checks.mjs --write-snapshot (regenerate the
+//                                                       invariant baseline;
+//                                                       spec'd design baselines
+//                                                       are preserved — see
+//                                                       the wave-5 rider at
+//                                                       the write block)
 //
 // Why this exists: the NO-SAME-KIT audit (§2) measured 742 posted NPCs
 // served by a clone-heavy cast — one clerk design on 50 posts, 354 of
@@ -714,10 +718,29 @@ const actorHash = sha(stable({ ACTOR_DEFAULTS, ACTOR_FLAG_DEFAULTS }));
 const SNAP_PATH = join(ROOT, 'tests', 'char-design-snapshot.json');
 
 if (process.argv.includes('--write-snapshot')) {
+  // Wave 5 rider: preserve the recorded T0 design baseline for posts
+  // listed in SPEC_DESIGN_EXCEPTIONS. Those posts' designs changed
+  // under tranche specs AFTER the baseline was frozen, so the check
+  // path waives them — but a naive regen recomputed their design
+  // hashes from live data and silently re-baselined exactly those
+  // 441 posts (inv agreed 735/735; the deviation record the
+  // exceptions list is measured against would have been erased).
+  // The write path now carries the frozen baseline forward for
+  // excepted posts, making regen idempotent: on an unchanged tree
+  // it reproduces the committed snapshot byte-for-byte.
+  let prev = null;
+  try { prev = JSON.parse(fs.readFileSync(SNAP_PATH, 'utf8')); } catch (e) { /* first write: no baseline to preserve */ }
+  const specExceptions = new Set(SPEC_DESIGN_EXCEPTIONS);
+  let preserved = 0;
   const snap = { wave: 'W-CHAR2 T0 + W-CHAR3 T0', base: '49463353', actorHash, posts: {} };
-  for (const n of [...scope, ...generic]) snap.posts[n._key] = { name: n.name || '', ...postHashes(n) };
+  for (const n of [...scope, ...generic]) {
+    const h = postHashes(n);
+    const old = prev && prev.posts ? prev.posts[n._key] : null;
+    if (old && old.design && specExceptions.has(n._key)) { h.design = old.design; preserved++; }
+    snap.posts[n._key] = { name: n.name || '', ...h };
+  }
   fs.writeFileSync(SNAP_PATH, JSON.stringify(snap, null, 1) + '\n');
-  console.log(`char-design snapshot written: ${scope.length + generic.length} posts (W2 scope + W3 generic), actorHash ${actorHash.slice(0, 12)}…`);
+  console.log(`char-design snapshot written: ${scope.length + generic.length} posts (W2 scope + W3 generic), actorHash ${actorHash.slice(0, 12)}…; ${preserved} spec'd design baselines preserved`);
   process.exit(0);
 }
 
