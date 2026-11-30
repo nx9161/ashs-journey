@@ -151601,7 +151601,7 @@ const MAPS5 = {
       },
       {
         "x": 8,
-        "y": 15,
+        "y": 14,
         "name": "SAILOR GORAN-MIKA",
         "art": "sailor",
         "skin": "#e8b888",
@@ -151615,7 +151615,7 @@ const MAPS5 = {
         "ferry": "mikan"
       },
       {
-        "x": 10,
+        "x": 11,
         "y": 15,
         "name": "CAPT DUNE-NAVE",
         "art": "sailor",
@@ -153648,7 +153648,7 @@ const MAPS5 = {
       },
       {
         "x": 11,
-        "y": 15,
+        "y": 14,
         "name": "CAPT DUNE-SHAM",
         "art": "cast-dunesham",
         "skin": "#c89878",
@@ -163063,7 +163063,7 @@ const MAPS6 = {
         "ferryArc": "johto"
       },
       {
-        "x": 18,
+        "x": 17,
         "y": 15,
         "name": "BOATMAN REEF",
         "art": "sailor",
@@ -166488,7 +166488,7 @@ const MAPS6 = {
     ],
     "npcs": [
       {
-        "x": 10,
+        "x": 9,
         "y": 11,
         "name": "HIKER WREN",
         "art": "cast-wren-hiker",
@@ -169378,7 +169378,7 @@ const MAPS7 = {
     "npcs": [
       {"x": 11, "y": 6, "name": "EMIL’S NEIGHBOR UNA", "art": "cast-una", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["A shy boy from this street went out with a borrowed Kin and came back standing taller.", "The gym leader's family keeps the ponds. Balance is a household habit here."]},
       {"x": 20, "y": 6, "name": "BALANCE KEEPER ORIN", "art": "gent", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["I trim the pond reeds to the same height on both banks. It matters. It does.", "Route 104's woods begin north of town. Mind the DOZSLOTH — they mind nothing."]},
-      {"x": 10, "y": 14, "name": "FISHER LIO", "art": "cast-lio-fisher", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["Pond fishing is patience practice. The gym is the exam.", "STRIDLET walk the surface here like it owes them money."]},
+      {"x": 10, "y": 15, "name": "FISHER LIO", "art": "cast-lio-fisher", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["Pond fishing is patience practice. The gym is the exam.", "STRIDLET walk the surface here like it owes them money."]},
       {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Meadowbrook Mart — woods-ready stock. Bug spray is a state of mind; we sell the other kind too."], "mart": {"stock": ["pokeball", "greatball", "potion", "superpotion", "antidote", "awakening"]}},
     ],
     "encounters": {"rate": 0.12, "table": [{"species": "zigzagoon", "min": 203, "max": 207, "weight": 24}, {"species": "poochyena", "min": 203, "max": 207, "weight": 20}, {"species": "wurmple", "min": 203, "max": 207, "weight": 16}, {"species": "taillow", "min": 204, "max": 208, "weight": 16}, {"species": "lotad", "min": 203, "max": 207, "weight": 12}, {"species": "surskit", "min": 204, "max": 208, "weight": 12}], "water": [{"species": "tentacool", "min": 202, "max": 210, "weight": 28}, {"species": "magikarp", "min": 202, "max": 208, "weight": 24}, {"species": "wingull", "min": 203, "max": 210, "weight": 20}, {"species": "pelipper", "min": 206, "max": 212, "weight": 8}], "waterRate": 0.08},
@@ -169642,7 +169642,7 @@ const MAPS7 = {
     "npcs": [
       {"x": 11, "y": 7, "name": "RYDEL’S MECHANIC JUNO", "art": "cast-juno-mechanic", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["Rydel's Cycles, north street: first bike's a loaner if your legs look honest.", "The cycling road south is my commute and my religion."]},
       {"x": 18, "y": 12, "name": "VOLT FANATIC PELL", "art": "cast-pell", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["The gym leader built half this city's grid by hand. The humming is him, saying hello.", "PLUSQUEAK and MINUSQUEAK hold hands on Route 110. Science cannot explain it. Olin can."]},
-      {"x": 7, "y": 14, "name": "CORNER REGULAR VEDA", "art": "cast-veda", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["I come for the lights and stay for the company. The coins are a rumor.", "Wildflower's contest hall is a walk west through Route 117's flower fields. Prettier than winning."]},
+      {"x": 8, "y": 14, "name": "CORNER REGULAR VEDA", "art": "cast-veda", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["I come for the lights and stay for the company. The coins are a rumor.", "Wildflower's contest hall is a walk west through Route 117's flower fields. Prettier than winning."]},
       {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a2a4a", "dialogue": ["Lilac Mart — crossroads stock. If the region sells it, it passes through us."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
     ],
     "encounters": {"rate": 0.12, "table": [{"species": "zigzagoon", "min": 216, "max": 222, "weight": 22}, {"species": "poochyena", "min": 216, "max": 222, "weight": 18}, {"species": "electrike", "min": 217, "max": 223, "weight": 18}, {"species": "plusle", "min": 217, "max": 223, "weight": 10}, {"species": "minun", "min": 217, "max": 223, "weight": 10}, {"species": "gulpin", "min": 218, "max": 223, "weight": 12}, {"species": "roselia", "min": 218, "max": 223, "weight": 10}], "water": [{"species": "tentacool", "min": 212, "max": 220, "weight": 26}, {"species": "magikarp", "min": 212, "max": 218, "weight": 20}, {"species": "wingull", "min": 213, "max": 220, "weight": 20}, {"species": "pelipper", "min": 216, "max": 222, "weight": 10}, {"species": "wailmer", "min": 215, "max": 222, "weight": 8}], "waterRate": 0.08},
@@ -170343,7 +170343,7 @@ const MAPS7 = {
       {"x": 13, "y": 17, "text": "ROUTE 110 — Fairhaven to Lilac. The cycling road hums above; the walking road keeps the ponds and the PLUSQUEAK."},
     ],
     "npcs": [
-      {"x": 9, "y": 9, "name": "CYCLIST RHEA", "art": "cast-rhea", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["Uphill is a rumor. On this road everything is downhill in one direction or the other.", "The Trick House sits off the west shore road. Its master is counting your visits."]},
+      {"x": 8, "y": 9, "name": "CYCLIST RHEA", "art": "cast-rhea", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["Uphill is a rumor. On this road everything is downhill in one direction or the other.", "The Trick House sits off the west shore road. Its master is counting your visits."]},
       {"x": 14, "y": 5, "name": "TRIATHLETE BO", "art": "cast-bo-triathlete", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Swim the bay, ride the road, run the grass — Route 110 is my whole religion.", "SPARKPUP race the fences here at dusk. Bets are taken; dignity is lost."]},
     ],
     "encounters": {"rate": 0.13, "table": [{"species": "electrike", "min": 215, "max": 221, "weight": 20}, {"species": "plusle", "min": 216, "max": 222, "weight": 10}, {"species": "minun", "min": 216, "max": 222, "weight": 10}, {"species": "zigzagoon", "min": 215, "max": 221, "weight": 16}, {"species": "poochyena", "min": 215, "max": 221, "weight": 14}, {"species": "gulpin", "min": 216, "max": 222, "weight": 12}, {"species": "wingull", "min": 215, "max": 221, "weight": 10}, {"species": "oddish", "min": 216, "max": 222, "weight": 8}], "water": [{"species": "tentacool", "min": 212, "max": 220, "weight": 26}, {"species": "magikarp", "min": 212, "max": 218, "weight": 20}, {"species": "wingull", "min": 213, "max": 220, "weight": 20}, {"species": "pelipper", "min": 216, "max": 222, "weight": 10}, {"species": "wailmer", "min": 215, "max": 222, "weight": 8}], "waterRate": 0.08},
@@ -175249,7 +175249,7 @@ const MAPS9 = {
     ],
     "npcs": [
       {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#3a2a1a", "dialogue": ["Honeyfield Town Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
-      {"x": 11, "y": 6, "name": "FLORIST WREN", "art": "cast-wren-florist", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["Every roof in Honeyfield is a garden that got promoted.", "HEXABEE read the flower fields like a newspaper. Today's headline is always the same: more flowers."]},
+      {"x": 12, "y": 6, "name": "FLORIST WREN", "art": "cast-wren-florist", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["Every roof in Honeyfield is a garden that got promoted.", "HEXABEE read the flower fields like a newspaper. Today's headline is always the same: more flowers."]},
       {"x": 19, "y": 13, "name": "BEEKEEPER ORIN", "art": "cast-orin-bee", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["Honey sweetens the sap, the sap sweetens the trees, the trees sweeten everything else.", "The windworks turbines east keep the valley's hair combed."]},
       {"x": 8, "y": 14, "name": "MEADOW KID FENN", "art": "cast-fenn-meadow", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["I can name forty flowers and eleven bees. The bees can name me.", "ORCHLET ripen twice as fast when you compliment the tree. Science, probably."]},
     ],
@@ -176164,7 +176164,7 @@ const MAPS9 = {
       {"x": 12, "y": 7, "text": "ROUTE 218 — The Bridgeport causeway. Planks over bright water: Revelry behind, the harbour ahead."},
     ],
     "npcs": [
-      {"x": 12, "y": 10, "name": "CAUSEWAY KEEPER DEL", "art": "cast-del-causeway", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["I count gulls at dawn and crossings at dusk. Both numbers are classified.", "GLOWFIN light the shallows under the planks on dark mornings."]},
+      {"x": 12, "y": 9, "name": "CAUSEWAY KEEPER DEL", "art": "cast-del-causeway", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["I count gulls at dawn and crossings at dusk. Both numbers are classified.", "GLOWFIN light the shallows under the planks on dark mornings."]},
     ],
     "encounters": {"rate": 0.11, "table": [{"species": "wingull", "min": 330, "max": 336, "weight": 22}, {"species": "buizel", "min": 330, "max": 336, "weight": 16}, {"species": "shellos", "min": 331, "max": 337, "weight": 14}, {"species": "floatzel", "min": 333, "max": 338, "weight": 8}], "water": [{"species": "tentacool", "min": 330, "max": 336, "weight": 28}, {"species": "wingull", "min": 330, "max": 336, "weight": 20}, {"species": "finneon", "min": 331, "max": 337, "weight": 14}, {"species": "magikarp", "min": 330, "max": 335, "weight": 20}, {"species": "gastrodon", "min": 333, "max": 338, "weight": 6}], "waterRate": 0.08},
     "items": [],
@@ -178499,7 +178499,7 @@ const MAPS9 = {
       {"x": 12, "y": 7, "text": "ROUTE 227 — The Stark road. Kian on the wind, heat in the stone, and the mountain’s door at the end of it."},
     ],
     "npcs": [
-      {"x": 9, "y": 12, "name": "ASH WALKER BRYN", "art": "cast-bryn-ashwalker", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["The mountain breathes out on this road. Walk like a guest and it tolerates you.", "MAGMADOME leave glass trails where the ash is hottest. Pretty. Do not step."]},
+      {"x": 10, "y": 12, "name": "ASH WALKER BRYN", "art": "cast-bryn-ashwalker", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["The mountain breathes out on this road. Walk like a guest and it tolerates you.", "MAGMADOME leave glass trails where the ash is hottest. Pretty. Do not step."]},
     ],
     "encounters": {"rate": 0.13, "table": [{"species": "camerupt", "min": 393, "max": 399, "weight": 12}, {"species": "rhydon", "min": 393, "max": 399, "weight": 12}, {"species": "skarmory", "min": 393, "max": 399, "weight": 10}, {"species": "fearow", "min": 393, "max": 398, "weight": 14}, {"species": "golem", "min": 394, "max": 400, "weight": 8}, {"species": "magcargo", "min": 393, "max": 399, "weight": 10}], "water": [{"species": "tentacool", "min": 388, "max": 396, "weight": 20}, {"species": "magikarp", "min": 388, "max": 395, "weight": 14}, {"species": "wingull", "min": 389, "max": 396, "weight": 16}, {"species": "pelipper", "min": 390, "max": 397, "weight": 10}, {"species": "mantine", "min": 391, "max": 398, "weight": 8}, {"species": "lumineon", "min": 391, "max": 398, "weight": 8}, {"species": "gyarados", "min": 392, "max": 399, "weight": 5}], "waterRate": 0.08},
     "items": [],
@@ -192275,6 +192275,15 @@ const ARC_IDS = new Set(ARCS.map((a) => a.id));
 
 const SAVE_KEY = 'pdr.save.guest';
 
+// Save-slot separation (skills-audit fix wave 4, 2026-11-29): the
+// autosave slot. Wave 3 gave the one guest slot a .bak; the slots
+// still shared a primary, so an autosave could clobber a manual
+// save. The MANUAL slot keeps the original key and meaning — every
+// existing player save (the parked Run 5 save included) is a manual
+// save and loads exactly as before — and autosaves write here
+// instead. Additive only: the schema stays v2.
+const SAVE_KEY_AUTO = SAVE_KEY + '.auto';
+
 // Whitelisted top-level keys. Unknown keys => reject (architecture §3.4).
 const TOP_KEYS = ['v', 'player', 'party', 'boxes', 'dex', 'badges', 'story',
   'pikachu', 'settings', 'facilities', 'bag', 'meta', 'currentBox', 'session',
@@ -192906,9 +192915,37 @@ function saveSizeBytes(data) {
 // the result (recovered: 'backup'); with no usable backup the
 // result is the honest corrupt-json it always was. Additive only:
 // the schema stays v2 and the primary key/shape are untouched.
+//
+// Save-slot separation (skills-audit fix wave 4, 2026-11-29; the
+// U4 residual round 3 left open): wave 3 closed corruption, but
+// manual saves and autosaves still shared the one primary, so an
+// autosave could clobber a manual save with only the corruption
+// path as recourse. Now there are two slots, each with wave 3's
+// .bak discipline of its own:
+//   manual — SAVE_KEY (the original key, unchanged meaning: every
+//            existing player save is a manual save);
+//   auto   — SAVE_KEY_AUTO (autosaves only; Game.saveGame routes
+//            every system save here and only the player's own
+//            Save-now actions write 'manual').
+// load() with no slot is the Continue contract: the NEWEST valid
+// save across slots (meta.updatedAt; ties go to the deliberate
+// manual save), tagged with its slot. load(slot) reads one slot.
+// erase() clears both slots and both backups. Additive only:
+// schema v2, no flag renames, legacy single-slot saves load
+// identically (they ARE manual-slot saves).
 
 
 const SAVE_KEY_BAK = SAVE_KEY + '.bak';
+const SAVE_KEY_AUTO_BAK = SAVE_KEY_AUTO + '.bak';
+
+const SLOTS = {
+  manual: { key: SAVE_KEY, bak: SAVE_KEY_BAK },
+  auto: { key: SAVE_KEY_AUTO, bak: SAVE_KEY_AUTO_BAK },
+};
+
+function slotDef(slot) {
+  return SLOTS[slot] || SLOTS.manual;
+}
 
 function storage() {
   try {
@@ -192934,35 +192971,85 @@ class SaveStore {
     this.lastError = null;
   }
 
+  // Any primary at all — the title's Continue row and the boot
+  // checks ask "is there a run to resume?", and a player who has
+  // only ever autosaved has one.
   exists() {
     const s = storage();
     if (!s) return false;
-    return s.getItem(SAVE_KEY) !== null;
+    return s.getItem(SAVE_KEY) !== null || s.getItem(SAVE_KEY_AUTO) !== null;
   }
 
-  load() {
+  existsSlot(slot) {
     const s = storage();
-    if (!s) return { ok: false, reason: 'no-storage' };
-    const raw = s.getItem(SAVE_KEY);
-    if (raw === null) return { ok: false, reason: 'empty' };
+    if (!s) return false;
+    return s.getItem(slotDef(slot).key) !== null;
+  }
+
+  // UI summary for one slot (the title's save pick): null when the
+  // slot holds nothing loadable, else its identity + freshness.
+  // Parsing goes through the same pipeline as load(), backup
+  // fallback included, so a slot whose primary is corrupt but
+  // whose backup is good still counts as a save the player can pick.
+  peek(slot) {
+    const r = this._loadSlot(slot);
+    if (!r.ok) return null;
+    return {
+      slot,
+      updatedAt: (r.data.meta && r.data.meta.updatedAt) || 0,
+      name: r.data.player.name,
+      recovered: r.recovered || null,
+    };
+  }
+
+  // One slot's load, wave 3 semantics: healthy primary, else the
+  // slot's OWN backup on corrupt-json (flagged), else the honest
+  // failure. A slot's fallback never reaches into the other slot.
+  _loadSlot(slot) {
+    const def = slotDef(slot);
+    const s = storage();
+    if (!s) return { ok: false, reason: 'no-storage', slot };
+    const raw = s.getItem(def.key);
+    if (raw === null) return { ok: false, reason: 'empty', slot };
     const r = parseSave(raw);
-    if (r.ok) return r;
+    if (r.ok) return { ...r, slot };
     if (r.reason === 'corrupt-json') {
       // Fall back to the last good save's backup — and SAY so:
       // the caller (and the player, via continueGame's toast)
       // learns the primary was corrupt and this state is the
       // backup, never a silent substitution. A backup that does
       // not itself parse and validate is no fallback at all.
-      const bak = s.getItem(SAVE_KEY_BAK);
+      const bak = s.getItem(def.bak);
       if (bak !== null) {
         const rb = parseSave(bak);
-        if (rb.ok) return { ok: true, data: rb.data, recovered: 'backup', primaryReason: 'corrupt-json' };
+        if (rb.ok) return { ok: true, data: rb.data, recovered: 'backup', primaryReason: 'corrupt-json', slot };
       }
     }
-    return r;
+    return { ...r, slot };
   }
 
-  save(state) {
+  // load() — the Continue contract (see header). load(slot) reads
+  // exactly one slot. When neither slot loads, the verdict is the
+  // manual slot's, unless the manual slot is simply empty and the
+  // autosave slot holds the real failure (corrupt/invalid) — then
+  // that failure is the honest one to surface.
+  load(slot) {
+    if (slot) return this._loadSlot(slot);
+    const man = this._loadSlot('manual');
+    const auto = this._loadSlot('auto');
+    if (man.ok && auto.ok) {
+      const mt = (man.data.meta && man.data.meta.updatedAt) || 0;
+      const at = (auto.data.meta && auto.data.meta.updatedAt) || 0;
+      return at > mt ? auto : man;
+    }
+    if (man.ok) return man;
+    if (auto.ok) return auto;
+    if (man.reason !== 'empty' || auto.reason === 'empty') return man;
+    return auto;
+  }
+
+  save(state, slot = 'manual') {
+    const def = slotDef(slot);
     const s = storage();
     if (!s) { this.lastError = 'no-storage'; return { ok: false, reason: 'no-storage' }; }
     state.meta.updatedAt = Date.now();
@@ -192973,11 +193060,13 @@ class SaveStore {
       // the backup. Only a primary that still parses and validates
       // is rotated — a corrupt primary must never evict a good
       // backup. Best-effort: a failed rotation never blocks a save.
-      const prev = s.getItem(SAVE_KEY);
+      // Rotation is per slot: an autosave never rotates (or evicts)
+      // the manual slot's backup, and vice versa.
+      const prev = s.getItem(def.key);
       if (prev !== null && parseSave(prev).ok) {
-        try { s.setItem(SAVE_KEY_BAK, prev); } catch (e) { /* backup is best-effort */ }
+        try { s.setItem(def.bak, prev); } catch (e) { /* backup is best-effort */ }
       }
-      s.setItem(SAVE_KEY, JSON.stringify(state));
+      s.setItem(def.key, JSON.stringify(state));
     } catch (e) {
       // Quota guard: never silently overwrite — surface + offer export.
       this.lastError = 'quota';
@@ -192988,7 +193077,10 @@ class SaveStore {
 
   erase() {
     const s = storage();
-    if (s) { s.removeItem(SAVE_KEY); s.removeItem(SAVE_KEY_BAK); }
+    if (s) {
+      s.removeItem(SAVE_KEY); s.removeItem(SAVE_KEY_BAK);
+      s.removeItem(SAVE_KEY_AUTO); s.removeItem(SAVE_KEY_AUTO_BAK);
+    }
   }
 
   exportFile(state) {
@@ -195309,6 +195401,11 @@ class BootScene {
     // P0/B1: title menu routes through the Trainer ID Terminal (guest-functional stub).
     if (it.value === 'new') this.game.openLogin('new');
     else if (it.value === 'continue') this.game.openLogin('continue');
+    // Save-slot separation (wave 4): the per-slot Continue rows —
+    // the slot rides on the game object through the login flow and
+    // continueGame consumes it exactly once.
+    else if (it.value === 'continue-manual') { this.game._continueSlot = 'manual'; this.game.openLogin('continue'); }
+    else if (it.value === 'continue-auto') { this.game._continueSlot = 'auto'; this.game.openLogin('continue'); }
     else if (it.value === 'second') this.game.openLogin('second');
     else if (it.value === 'options') this.game.openOptions();
   }
@@ -195338,6 +195435,23 @@ class BootScene {
       items.push({ label: 'Continue' + (ng > 0 ? ' ★' : ''), value: 'continue' });
     }
     items.push({ label: 'Options', value: 'options' });
+    // Save-slot separation (wave 4): when BOTH guest slots hold a
+    // valid save, Continue (above) loads the newest — and each slot
+    // is also offered on its own row, so the player can pick the
+    // older deliberate save an autosave has since overtaken. The
+    // rows append AFTER Options, the Second Journey precedent, so
+    // the counted-press paths (New Game / Continue / Options) never
+    // move; with fewer than two valid slots the menu is identical
+    // to before. Cached like the Second Journey scan below: saves
+    // cannot change while the title is up.
+    if (this._slotPick === undefined) {
+      const st = this.game.store;
+      this._slotPick = !!(st && st.peek && st.peek('manual') && st.peek('auto'));
+    }
+    if (this._slotPick) {
+      items.push({ label: 'Continue: Manual Save', value: 'continue-manual' });
+      items.push({ label: 'Continue: Autosave', value: 'continue-auto' });
+    }
     // ADR-025 §6: Second Journey unlocks when ANY save slot holds a
     // completed Arden. The row is appended AFTER Options so every
     // existing counted-press path (New Game / Continue / Options) is
@@ -210976,7 +211090,13 @@ class Game {
   }
 
   continueGame() {
-    const res = this.store.load();
+    // Save-slot separation (wave 4): Continue loads the newest
+    // valid save across the manual/autosave slots, unless the
+    // title's save pick named a slot (game._continueSlot, set by
+    // TitleScene and consumed here exactly once).
+    const slot = this._continueSlot || null;
+    this._continueSlot = null;
+    const res = slot ? this.store.load(slot) : this.store.load();
     if (!res.ok) {
       this.ui.toast('Save data invalid (' + res.reason + '). Starting fresh is safest.');
       return;
@@ -211003,7 +211123,7 @@ class Game {
     }
   }
 
-  saveGame(quiet) {
+  saveGame(quiet, slot) {
     // Track B: logged-in saves go to the local cloud-cache + background queue
     // (SYNC) — the game never waits on network. Guest path is byte-identical.
     if (AUTH.user) {
@@ -211016,7 +211136,12 @@ class Game {
       if (res.ok) this._lastSaveAt = Date.now();
       return res;
     }
-    const res = this.store.save(this.state);
+    // Save-slot separation (wave 4): the guest store has two slots
+    // and the DEFAULT here is the autosave slot — every system save
+    // (autosaves, settings persistence, quit/intro saves) lands in
+    // 'auto' and can never clobber the player's deliberate save.
+    // Only the player's own Save-now actions pass 'manual'.
+    const res = this.store.save(this.state, slot || 'auto');
     if (!quiet || !res.ok) {
       if (res.ok) { this.ui.toast('Game saved. (' + Math.round(res.bytes / 1024) + ' KB)'); this.audio.playSfx('save-confirm'); }
       else this.ui.toast('Save failed: ' + res.reason);
@@ -211040,7 +211165,7 @@ class Game {
     const now = Date.now();
     if (this._lastSaveAt && now - this._lastSaveAt < 3000) return;
     this._lastAutosave = now;
-    this.saveGame(false);
+    this.saveGame(false, 'auto');
   }
 
   autosave(reason) {
@@ -211048,7 +211173,7 @@ class Game {
     const now = Date.now();
     if (now - this._lastAutosave < 5000) return; // 5s throttle floor
     this._lastAutosave = now;
-    this.saveGame(true);
+    this.saveGame(true, 'auto');
   }
 
   // ---- menus (UI states, no scene reload) ----
@@ -211296,7 +211421,7 @@ class Game {
       { label: 'Save now', value: 'save' },
       { label: 'Close', value: 'close' },
     ], (v) => {
-      if (v === 'save') g.saveGame(false);
+      if (v === 'save') g.saveGame(false, 'manual');
     }, { menuClass: 'syswin' });
   }
 
@@ -211321,7 +211446,7 @@ class Game {
     items.push({ label: 'Close', value: 'close' });
     g.ui.showMenu('Save', items, (v) => {
       if (!v || v === 'close') return;
-      if (v === 'save') g.saveGame(false);
+      if (v === 'save') g.saveGame(false, 'manual');
       else if (v === 'sync') SYNC.syncNow(g, true);
       else if (v.indexOf('slot:') === 0) {
         SYNC.setActiveSlot(parseInt(v.slice(5), 10));
@@ -212819,10 +212944,14 @@ Object.assign(Game.prototype, {
 
 const SYNC_CACHE_KEY = 'pdr.sync.cache';
 
-// Read every locally-held save (the guest slot + the cloud session
+// Read every locally-held save (the guest slots + the cloud session
 // cache's three slots), each migrated in memory. Returns
 // [{ key, label, state }] — `state` is a fresh object the caller may
 // hand to defaultState(inherit); the stored bytes are untouched.
+// Wave 4: the guest side has two slots now (manual + autosave);
+// both are sources, exactly as the single shared slot was before
+// the split — a completed run whose latest save is an autosave
+// still unlocks and sources a Second Journey.
 function readLocalSaves() {
   const out = [];
   const push = (key, label, raw) => {
@@ -212835,6 +212964,7 @@ function readLocalSaves() {
   };
   try {
     push('guest', 'This device', localStorage.getItem(SAVE_KEY));
+    push('auto', 'This device (autosave)', localStorage.getItem(SAVE_KEY_AUTO));
     const cache = JSON.parse(localStorage.getItem(SYNC_CACHE_KEY) || 'null');
     if (cache && cache.slots) {
       for (const n of [1, 2, 3]) {
