@@ -249,7 +249,7 @@ export function validateData() {
       }
       // encounter species exist
       if (m.encounters) {
-        for (const e of m.encounters.table) {
+        for (const e of m.encounters.table || []) {
           if (!SPECIES[e.species]) fail('map ' + id + ': unknown encounter species ' + e.species);
           if (e.min > e.max || e.min < 1) fail('map ' + id + ': bad level range for ' + e.species);
         }

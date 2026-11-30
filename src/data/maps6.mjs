@@ -8539,7 +8539,6 @@ export const MAPS6 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
@@ -8679,7 +8678,6 @@ export const MAPS6 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",

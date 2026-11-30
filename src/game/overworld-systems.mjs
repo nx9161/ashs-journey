@@ -6,7 +6,7 @@
 // Attached to OverworldScene.prototype; overworld.mjs calls the sys* hooks.
 
 import { MAPS, TRAINERS, WALKABLE } from '../data/maps.mjs';
-import { TILE_CHARS, ALL_FLOOR_KINDS } from '../engine/tiles.mjs';
+import { TILE_CHARS, ALL_FLOOR_KINDS, TALL_GRASS_KINDS } from '../engine/tiles.mjs';
 
 // Dungeon-floor test for the encounter branch (cave-encounters fix,
 // 2026-11-18). The cave branch keyed on the raw glyphs '.'/'R', but the
@@ -691,7 +691,7 @@ Object.assign(OverworldScene.prototype, {
     // set, on tall grass or on a marshbog floor tile (the zone's
     // encounter terrain, read by tile kind — the engine names no
     // zone). The Arden session's set is ['safari'], as shipped.
-    if (saf && (saf.maps || ['safari']).includes(this.mapId) && (t === ',' || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
+    if (saf && (saf.maps || ['safari']).includes(this.mapId) && (TALL_GRASS_KINDS.has(TILE_CHARS[t]) || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
     else if (this.surfing && (t === '~' || t === 'W') && enc.water) { table = enc.water; rate = enc.waterRate || 0.08; }
     // Dungeon encounters: any dungeon-gated map (the Arden cave flag,
     // or an indoor/underwater map) on a dungeon floor tile, matched by
@@ -703,7 +703,12 @@ Object.assign(OverworldScene.prototype, {
     // later-region dungeon (Dragon's Den included — an indoor map
     // with no cave flag) roll their floor tables again.
     else if (enc.table && (enc.cave || this.map.indoor || this.map.underwater) && isDungeonFloor(t)) { table = enc.table; rate = enc.rate; }
-    if (!table) return false;
+    // Skills-audit wave 2 guard: an EMPTY table (the Amber sea lanes
+    // shipped table = []) is no table — a won roll would reach
+    // pickWeighted([]) and throw mid-step (fault hunt M1). The census
+    // gate asserts shipped tables are non-empty; this is the
+    // engine-side half of that law, covering every branch above.
+    if (!table || !table.length) return false;
     if (!roll(rate, g.rng.encounter)) return false;
     const spId = pickWeighted(table.map((e) => [e.weight, e.species]), g.rng.encounter);
     const entry = table.find((e) => e.species === spId);

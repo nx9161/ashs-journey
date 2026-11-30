@@ -232,7 +232,7 @@ const areasOf = (id) => {
   const names = [];
   for (const mapId of Object.keys(MAPS)) {
     const m = MAPS[mapId];
-    if (m.encounters && m.encounters.table.some((e) => e.species === id) && !names.includes(m.name)) names.push(m.name);
+    if (m.encounters && (m.encounters.table || []).some((e) => e.species === id) && !names.includes(m.name)) names.push(m.name);
   }
   return names;
 };
