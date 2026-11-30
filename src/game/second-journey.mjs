@@ -9,14 +9,18 @@
 // nothing in this module ever writes a source slot.
 import { isCompletedRun } from './state.mjs';
 import { freshState } from '../save/store.mjs';
-import { migrate, SAVE_KEY } from '../save/schema.mjs';
+import { migrate, SAVE_KEY, SAVE_KEY_AUTO } from '../save/schema.mjs';
 
 export const SYNC_CACHE_KEY = 'pdr.sync.cache';
 
-// Read every locally-held save (the guest slot + the cloud session
+// Read every locally-held save (the guest slots + the cloud session
 // cache's three slots), each migrated in memory. Returns
 // [{ key, label, state }] — `state` is a fresh object the caller may
 // hand to defaultState(inherit); the stored bytes are untouched.
+// Wave 4: the guest side has two slots now (manual + autosave);
+// both are sources, exactly as the single shared slot was before
+// the split — a completed run whose latest save is an autosave
+// still unlocks and sources a Second Journey.
 export function readLocalSaves() {
   const out = [];
   const push = (key, label, raw) => {
@@ -29,6 +33,7 @@ export function readLocalSaves() {
   };
   try {
     push('guest', 'This device', localStorage.getItem(SAVE_KEY));
+    push('auto', 'This device (autosave)', localStorage.getItem(SAVE_KEY_AUTO));
     const cache = JSON.parse(localStorage.getItem(SYNC_CACHE_KEY) || 'null');
     if (cache && cache.slots) {
       for (const n of [1, 2, 3]) {

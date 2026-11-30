@@ -254,6 +254,11 @@ export class BootScene {
     // P0/B1: title menu routes through the Trainer ID Terminal (guest-functional stub).
     if (it.value === 'new') this.game.openLogin('new');
     else if (it.value === 'continue') this.game.openLogin('continue');
+    // Save-slot separation (wave 4): the per-slot Continue rows —
+    // the slot rides on the game object through the login flow and
+    // continueGame consumes it exactly once.
+    else if (it.value === 'continue-manual') { this.game._continueSlot = 'manual'; this.game.openLogin('continue'); }
+    else if (it.value === 'continue-auto') { this.game._continueSlot = 'auto'; this.game.openLogin('continue'); }
     else if (it.value === 'second') this.game.openLogin('second');
     else if (it.value === 'options') this.game.openOptions();
   }
@@ -283,6 +288,23 @@ export class BootScene {
       items.push({ label: 'Continue' + (ng > 0 ? ' ★' : ''), value: 'continue' });
     }
     items.push({ label: 'Options', value: 'options' });
+    // Save-slot separation (wave 4): when BOTH guest slots hold a
+    // valid save, Continue (above) loads the newest — and each slot
+    // is also offered on its own row, so the player can pick the
+    // older deliberate save an autosave has since overtaken. The
+    // rows append AFTER Options, the Second Journey precedent, so
+    // the counted-press paths (New Game / Continue / Options) never
+    // move; with fewer than two valid slots the menu is identical
+    // to before. Cached like the Second Journey scan below: saves
+    // cannot change while the title is up.
+    if (this._slotPick === undefined) {
+      const st = this.game.store;
+      this._slotPick = !!(st && st.peek && st.peek('manual') && st.peek('auto'));
+    }
+    if (this._slotPick) {
+      items.push({ label: 'Continue: Manual Save', value: 'continue-manual' });
+      items.push({ label: 'Continue: Autosave', value: 'continue-auto' });
+    }
     // ADR-025 §6: Second Journey unlocks when ANY save slot holds a
     // completed Arden. The row is appended AFTER Options so every
     // existing counted-press path (New Game / Continue / Options) is

@@ -548,7 +548,13 @@ export class Game {
   }
 
   continueGame() {
-    const res = this.store.load();
+    // Save-slot separation (wave 4): Continue loads the newest
+    // valid save across the manual/autosave slots, unless the
+    // title's save pick named a slot (game._continueSlot, set by
+    // TitleScene and consumed here exactly once).
+    const slot = this._continueSlot || null;
+    this._continueSlot = null;
+    const res = slot ? this.store.load(slot) : this.store.load();
     if (!res.ok) {
       this.ui.toast('Save data invalid (' + res.reason + '). Starting fresh is safest.');
       return;
@@ -575,7 +581,7 @@ export class Game {
     }
   }
 
-  saveGame(quiet) {
+  saveGame(quiet, slot) {
     // Track B: logged-in saves go to the local cloud-cache + background queue
     // (SYNC) — the game never waits on network. Guest path is byte-identical.
     if (AUTH.user) {
@@ -588,7 +594,12 @@ export class Game {
       if (res.ok) this._lastSaveAt = Date.now();
       return res;
     }
-    const res = this.store.save(this.state);
+    // Save-slot separation (wave 4): the guest store has two slots
+    // and the DEFAULT here is the autosave slot — every system save
+    // (autosaves, settings persistence, quit/intro saves) lands in
+    // 'auto' and can never clobber the player's deliberate save.
+    // Only the player's own Save-now actions pass 'manual'.
+    const res = this.store.save(this.state, slot || 'auto');
     if (!quiet || !res.ok) {
       if (res.ok) { this.ui.toast('Game saved. (' + Math.round(res.bytes / 1024) + ' KB)'); this.audio.playSfx('save-confirm'); }
       else this.ui.toast('Save failed: ' + res.reason);
@@ -612,7 +623,7 @@ export class Game {
     const now = Date.now();
     if (this._lastSaveAt && now - this._lastSaveAt < 3000) return;
     this._lastAutosave = now;
-    this.saveGame(false);
+    this.saveGame(false, 'auto');
   }
 
   autosave(reason) {
@@ -620,7 +631,7 @@ export class Game {
     const now = Date.now();
     if (now - this._lastAutosave < 5000) return; // 5s throttle floor
     this._lastAutosave = now;
-    this.saveGame(true);
+    this.saveGame(true, 'auto');
   }
 
   // ---- menus (UI states, no scene reload) ----
@@ -868,7 +879,7 @@ export class Game {
       { label: 'Save now', value: 'save' },
       { label: 'Close', value: 'close' },
     ], (v) => {
-      if (v === 'save') g.saveGame(false);
+      if (v === 'save') g.saveGame(false, 'manual');
     }, { menuClass: 'syswin' });
   }
 
@@ -893,7 +904,7 @@ export class Game {
     items.push({ label: 'Close', value: 'close' });
     g.ui.showMenu('Save', items, (v) => {
       if (!v || v === 'close') return;
-      if (v === 'save') g.saveGame(false);
+      if (v === 'save') g.saveGame(false, 'manual');
       else if (v === 'sync') SYNC.syncNow(g, true);
       else if (v.indexOf('slot:') === 0) {
         SYNC.setActiveSlot(parseInt(v.slice(5), 10));
