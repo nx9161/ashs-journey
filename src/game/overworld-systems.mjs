@@ -6,7 +6,7 @@
 // Attached to OverworldScene.prototype; overworld.mjs calls the sys* hooks.
 
 import { MAPS, TRAINERS, WALKABLE } from '../data/maps.mjs';
-import { TILE_CHARS, ALL_FLOOR_KINDS, TALL_GRASS_KINDS } from '../engine/tiles.mjs';
+import { TILE_CHARS, ALL_FLOOR_KINDS, isTallGrassKind } from '../engine/tiles.mjs';
 
 // Dungeon-floor test for the encounter branch (cave-encounters fix,
 // 2026-11-18). The cave branch keyed on the raw glyphs '.'/'R', but the
@@ -691,7 +691,7 @@ Object.assign(OverworldScene.prototype, {
     // set, on tall grass or on a marshbog floor tile (the zone's
     // encounter terrain, read by tile kind — the engine names no
     // zone). The Arden session's set is ['safari'], as shipped.
-    if (saf && (saf.maps || ['safari']).includes(this.mapId) && (TALL_GRASS_KINDS.has(TILE_CHARS[t]) || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
+    if (saf && (saf.maps || ['safari']).includes(this.mapId) && (isTallGrassKind(TILE_CHARS[t], enc) || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
     else if (this.surfing && (t === '~' || t === 'W') && enc.water) { table = enc.water; rate = enc.waterRate || 0.08; }
     // Dungeon encounters: any dungeon-gated map (the Arden cave flag,
     // or an indoor/underwater map) on a dungeon floor tile, matched by
