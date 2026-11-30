@@ -1872,9 +1872,15 @@ class Renderer {
 
 const TILE_CHARS = {
   '#': 'tree', '.': 'path', ',': 'grass', '~': 'water',
-  // Premium+ W0 (TX-1 prerequisite): '_' = grassground — grass texture,
-  // no encounters (encounter branches key on ',' / '~' / 'W' / '.' / 'R'
-  // only). Walkable ground; W5 re-dresses path cells with it.
+  // Premium+ W0 (TX-1 prerequisite): '_' = grassground — grass texture.
+  // Walkable ground; W5 re-dresses path cells with it. Encounter law
+  // (skills-audit fix wave 2, 2026-11-29): grassground is a member of
+  // TALL_GRASS_KINDS, so on a map that carries a land encounter table
+  // it rolls encounters exactly like ',' grass; on a map with no land
+  // table it stays inert. Dressing a cell grassground on a
+  // table-carrying map therefore DOES create encounter ground — the
+  // census gate (audit-encounter-tables) keeps table and terrain in
+  // step.
   '_': 'grassground',
   'H': 'house', 'D': 'door', 'S': 'sign', 'G': 'gymwall',
   'E': 'gymdoor', 'C': 'centerdoor', 'F': 'flower', 'R': 'rock',
@@ -7165,6 +7171,23 @@ const ALL_FLOOR_KINDS = new Set([
   WD9_KIND_DEFS,
   WD_KIND_DEFS,
 ].flatMap((defs) => defs.filter(([, c]) => c === 'floor').map(([k]) => k)));
+
+// TALL_GRASS_KINDS (skills-audit fix wave 2, 2026-11-29): the tile
+// kinds the overworld's tall-grass encounter branch triggers on,
+// matched by KIND (TILE_CHARS) like the dungeon branch matches
+// ALL_FLOOR_KINDS — 'grass' is the legacy ',' patch, 'grassground'
+// is the '_' meadow ground the later regions dress their wild
+// fields in. The branch is double-gated by the map carrying a land
+// table, so kind-matching alone ignites nothing: a map with no
+// table (towns, frontierhub) stays quiet on this ground, and a map
+// whose table was dead only because its grass is grassground (Lake
+// of Rage, authored with '_' from its first commit) rolls again.
+// The engine (overworld.mjs base branch, overworld-systems.mjs
+// safari branch) and scripts/audit-encounter-tables.mjs both
+// consume THIS set. tropgrass ('ẟ') is deliberately NOT a member:
+// its encounter intent is unverified (the census prints it as a
+// disclosure, never a trigger).
+const TALL_GRASS_KINDS = new Set(['grass', 'grassground']);
 
 
 // ---- src/engine/sprites.mjs ----
@@ -136636,12 +136659,13 @@ function partnerLookFrames(doc) {
 // Presentation only: nothing here reads or writes game state.
 const TILE_ART = {
   tree: 'tile-tree', path: 'tile-path', grass: 'tile-grass',
-  // Premium+ W0 (TX-1 prerequisite): grassground — grass-texture ground
-  // with NO encounter behaviour. Encounter code keys on the map CHAR
-  // (',' only; see overworld.mjs onStep / overworld-systems.mjs
-  // sysEncounterStep), and grassground's char '_' is in none of those
-  // branches, so dressing a cell grassground can never create or remove
-  // an encounter. W5 does the re-dress; W0 only wires the kind.
+  // Premium+ W0 (TX-1 prerequisite): grassground — grass-texture ground.
+  // Encounter law (skills-audit fix wave 2, 2026-11-29): the tall-grass
+  // branch keys on tile KIND via TALL_GRASS_KINDS (tiles.mjs), and
+  // grassground is a member — so on a map carrying a land encounter
+  // table, dressing a cell grassground creates encounter ground, and
+  // on a map with no land table it changes nothing. W5 does the
+  // re-dress; W0 only wires the kind.
   grassground: 'tile-grassground',
   house: 'tile-house', door: 'tile-door', sign: 'tile-sign',
   gymwall: 'tile-gymwall', gymdoor: 'tile-gymdoor', centerdoor: 'tile-centerdoor',
@@ -146547,8 +146571,10 @@ const MAP_LIST = Object.keys(MAPS);
 // tiles exactly like the legacy D/E/C doors — warps remain
 // coordinate-keyed in each map's warps[] list.
 const WALKABLE = new Set(['.', ',', 'D', 'E', 'C', 'F', 'J', 'K', '1', '2', 'V', 'Y', '4', '5', '7', '8', '9',
-  // Premium+ W0: '_' grassground is walkable ground (grass texture, no
-  // encounters — the encounter branches never test for '_').
+  // Premium+ W0: '_' grassground is walkable ground (grass texture).
+  // Encounter law (skills-audit fix wave 2): grassground is a
+  // TALL_GRASS_KINDS member — it rolls encounters on maps carrying a
+  // land table and stays inert on maps without one.
   '_',
   // Wave 5b: the single-tile house doors (s house, w wood, y brick)
   // become step-warp thresholds now that the houses are enterable.
@@ -154846,7 +154872,6 @@ const MAPS5 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
@@ -155004,7 +155029,6 @@ const MAPS5 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
@@ -155162,7 +155186,6 @@ const MAPS5 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
@@ -155284,7 +155307,6 @@ const MAPS5 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
@@ -164955,7 +164977,6 @@ const MAPS6 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
@@ -165095,7 +165116,6 @@ const MAPS6 = {
     "npcs": [],
     "encounters": {
       "rate": 0.1,
-      "table": [],
       "water": [
         {
           "species": "tentacool",
@@ -203551,8 +203571,15 @@ class OverworldScene {
     // UI v2.2 defect 4 guard: no living ally -> no encounter, ever (a battle
     // with no active mon soft-locks; the intro grant makes this unreachable
     // in a converged state, this keeps legacy/edge states safe).
+    // Skills-audit wave 2: tall grass is matched by tile KIND via
+    // TALL_GRASS_KINDS (tiles.mjs) — ',' grass and '_' grassground are
+    // the same encounter terrain. The raw-glyph test is what left Lake
+    // of Rage's authored table dead: its meadow was authored in
+    // grassground from its first commit. The map's table (checked
+    // here, and again in startEncounter) is the second gate: a map
+    // with no land table stays quiet on this ground.
     const t = this.tileAt(x, y);
-    if (t === ',' && this.map.encounters && !g.state.story.flags.noEncounters
+    if (TALL_GRASS_KINDS.has(TILE_CHARS[t]) && this.map.encounters && !g.state.story.flags.noEncounters
       && g.state.party.some((m) => m && m.hp > 0)) {
       // GD balance: the FIRST grass step on Route 1 is a scripted tutorial
       // encounter (Lv 3 SCURRAT), not a random roll — the <3min first-catch
@@ -203785,7 +203812,14 @@ class OverworldScene {
 
   startEncounter() {
     const g = this.game;
-    const table = this.map.encounters.table;
+    const table = this.map.encounters && this.map.encounters.table;
+    // Skills-audit wave 2 guard: a map with no land table (the Amber
+    // sea lanes, whose islet tile is tall grass over a water-only
+    // encounters block) or an empty one can never start an encounter.
+    // Without this, a won roll reached pickWeighted([]) and threw
+    // mid-step (fault hunt M1). The census gate asserts tables are
+    // non-empty; this guard is the engine-side half of that law.
+    if (!table || !table.length) return;
     const spId = pickWeighted(table.map((e) => [e.weight, e.species]), g.rng.encounter);
     const entry = table.find((e) => e.species === spId);
     const level = intIn(entry.min, entry.max, g.rng.encounter);
@@ -204024,7 +204058,7 @@ class OverworldScene {
   areaCompletion() {
     const g = this.game;
     if (!this.map.encounters) return null;
-    const species = [...new Set(this.map.encounters.table.map((e) => e.species))];
+    const species = [...new Set((this.map.encounters.table || []).map((e) => e.species))];
     const caught = species.filter((s) => g.state.dex.caught[SPECIES[s].dexNo]).length;
     return { caught, total: species.length };
   }
@@ -205524,7 +205558,7 @@ Object.assign(OverworldScene.prototype, {
     // set, on tall grass or on a marshbog floor tile (the zone's
     // encounter terrain, read by tile kind — the engine names no
     // zone). The Arden session's set is ['safari'], as shipped.
-    if (saf && (saf.maps || ['safari']).includes(this.mapId) && (t === ',' || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
+    if (saf && (saf.maps || ['safari']).includes(this.mapId) && (TALL_GRASS_KINDS.has(TILE_CHARS[t]) || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
     else if (this.surfing && (t === '~' || t === 'W') && enc.water) { table = enc.water; rate = enc.waterRate || 0.08; }
     // Dungeon encounters: any dungeon-gated map (the Arden cave flag,
     // or an indoor/underwater map) on a dungeon floor tile, matched by
@@ -205536,7 +205570,12 @@ Object.assign(OverworldScene.prototype, {
     // later-region dungeon (Dragon's Den included — an indoor map
     // with no cave flag) roll their floor tables again.
     else if (enc.table && (enc.cave || this.map.indoor || this.map.underwater) && isDungeonFloor(t)) { table = enc.table; rate = enc.rate; }
-    if (!table) return false;
+    // Skills-audit wave 2 guard: an EMPTY table (the Amber sea lanes
+    // shipped table = []) is no table — a won roll would reach
+    // pickWeighted([]) and throw mid-step (fault hunt M1). The census
+    // gate asserts shipped tables are non-empty; this is the
+    // engine-side half of that law, covering every branch above.
+    if (!table || !table.length) return false;
     if (!roll(rate, g.rng.encounter)) return false;
     const spId = pickWeighted(table.map((e) => [e.weight, e.species]), g.rng.encounter);
     const entry = table.find((e) => e.species === spId);
@@ -211588,7 +211627,7 @@ Object.assign(Game.prototype, {
     const names = [];
     for (const mapId of Object.keys(MAPS)) {
       const m = MAPS[mapId];
-      if (m.encounters && m.encounters.table.some((e) => e.species === id) && !names.includes(m.name)) names.push(m.name);
+      if (m.encounters && (m.encounters.table || []).some((e) => e.species === id) && !names.includes(m.name)) names.push(m.name);
     }
     return names;
   },
@@ -211788,7 +211827,7 @@ Object.assign(Game.prototype, {
     const g = this;
     const items = Object.keys(MAPS).filter((id) => MAPS[id].encounters).map((id) => {
       const map = MAPS[id];
-      const species = [...new Set(map.encounters.table.map((e) => e.species))];
+      const species = [...new Set((map.encounters.table || []).map((e) => e.species))];
       const n = species.filter((s) => g.state.dex.caught[SPECIES[s].dexNo]).length;
       return { label: map.name + ' — ' + n + '/' + species.length + ' caught', value: id };
     });
@@ -211796,7 +211835,7 @@ Object.assign(Game.prototype, {
     g.ui.showMenu('Dex — Areas', items, (v) => {
       if (!v || v === 'back') { g.openDex(filter); return; }
       const map = MAPS[v];
-      const rows = map.encounters.table.map((e) => {
+      const rows = (map.encounters.table || []).map((e) => {
         const sp = SPECIES[e.species];
         const c = g.state.dex.caught[sp.dexNo], s = g.state.dex.seen[sp.dexNo];
         return { label: (c || s ? sp.name : '???') + '  Lv' + e.min + '-' + e.max + (c ? ' [CAUGHT]' : s ? ' [SEEN]' : ''), value: null, disabled: true };
