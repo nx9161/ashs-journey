@@ -117,7 +117,10 @@ for (const [mapId, m] of Object.entries(MAPS)) {
     if (npc.give && npc.give.items) for (const id of Object.keys(npc.give.items)) add(id, 'npc-give', mapId + '/' + (npc.name || '?'));
     if (npc.slots) slotsHosts++;
   }
-  scanGive(m, 'map:' + mapId);
+  // (No whole-map scanGive: a map's only give shapes are its NPCs'
+  // `give` fields, counted above — scanning the map too would
+  // double-count them as story-give. Story steps live in the
+  // EVENTS/ARCS/tale folds scanned below.)
 }
 for (const [id, q] of Object.entries(ALL_QUESTS)) scanGive(q, 'tale:' + id);
 for (const [id, e] of Object.entries(ALL_EVENTS)) scanGive(e, 'event:' + id);
