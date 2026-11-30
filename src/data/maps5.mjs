@@ -196,8 +196,8 @@ export const MAPS5 = {
         "ferry": "mikan"
       },
       {
-        "x": 10,
-        "y": 14,
+        "x": 11,
+        "y": 15,
         "name": "CAPT DUNE-NAVE",
         "art": "sailor",
         "skin": "#c89878",

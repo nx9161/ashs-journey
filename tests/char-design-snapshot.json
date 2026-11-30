@@ -690,12 +690,12 @@
   },
   "valencia#1": {
    "name": "SAILOR GORAN-MIKA",
-   "inv": "892bea4e677e0abb78cf913a9f61cec65c86da5266f03efa9460e9aca492ff23",
+   "inv": "101d61619a8b631e29d4b0b4731d1842323c6e06924579b87dbb95ae4b1df602",
    "design": "83d1a342e731d5e4828e5be34f39dc0cb442f00aaafb980493d5ea93246067ca"
   },
   "valencia#2": {
    "name": "CAPT DUNE-NAVE",
-   "inv": "18935b1770106d9600bb3e4ae5d6b561c32d4ad8cb12dd922f89c3f9038818f1",
+   "inv": "5ee4eaebb4b91b4c4ba222690c16f4f2faf8cd9ae4bd9ae47581899228c40277",
    "design": "5a9a8fddca80387d06ac8652a59584703efa820139b95103972c7bbfc06f9b53"
   },
   "valencia#3": {
@@ -860,7 +860,7 @@
   },
   "pummelo#2": {
    "name": "CAPT DUNE-SHAM",
-   "inv": "7158e6587b94fd4b8e958f298703d25e042afe5f92b336e37a9951a118cb822e",
+   "inv": "90d7b41917daff2c4707b7b8aede2122593671987ee5d3df7e1907da897ccc6a",
    "design": "5a9a8fddca80387d06ac8652a59584703efa820139b95103972c7bbfc06f9b53"
   },
   "pummelo#3": {
@@ -1450,7 +1450,7 @@
   },
   "olivine#1": {
    "name": "BOATMAN REEF",
-   "inv": "6144184ae370a7ec830c04f3d6911ac0f77cccd1cd83e064f3f9822f64080d9e",
+   "inv": "19b73e1611d86f0489921c6d1225305358fbf6f30a319fe71be02f5896433b87",
    "design": "8294f8d697a8a6d36f3521d2edbd976a69cb837e324170963392fa138019346c"
   },
   "olivine#2": {
@@ -1595,7 +1595,7 @@
   },
   "r44#0": {
    "name": "HIKER WREN",
-   "inv": "2ba873a9c49724c96cb02f407606954f2e8194dd616ae5f4eb1c3d352acb5254",
+   "inv": "56200829553ac12f24be7071eff14f644192231c19a92ced38850960caea01cd",
    "design": "30c311ceda8065670178196708cfd737eca455bb21d0d4e3666586d3399ad0e5"
   },
   "dragons-den#0": {
@@ -1785,7 +1785,7 @@
   },
   "petalburg#2": {
    "name": "FISHER LIO",
-   "inv": "2b13cbdbf709638010a1040ef968ed114aa5c9e6b17e71a259723be9f4e98700",
+   "inv": "8825d17269d6b282749b42cd59d7b73c08eb20bbd21de5993f06a1f769d7d1f2",
    "design": "db080858c52b8e6c66ba4db8d335862c0d0620e34267de768b5262b914dad4c5"
   },
   "petalburg#3": {
@@ -1875,7 +1875,7 @@
   },
   "mauville#2": {
    "name": "CORNER REGULAR VEDA",
-   "inv": "128092081ea95e62810c5220673215826e1a83c624415a51ae5af0a61ec3b5b1",
+   "inv": "ca67eaf16817f17b7e628dc111a6fbbe2ddf86344c7292a31692679d35a4554a",
    "design": "a52ecca8e2ae2f63df3880fe8efcab07cec56a5811fc11d6ad11f22eae0b6768"
   },
   "mauville#3": {
@@ -2010,7 +2010,7 @@
   },
   "r110#0": {
    "name": "CYCLIST RHEA",
-   "inv": "4b654c8042092480ea9f11f6f7a5ff62f818b799f58f9d9658df5b1e517f16d8",
+   "inv": "ef099f9b64172b582f0d7a28dc96f95351d9eef02e58976ceec1733cd37f915c",
    "design": "5b5c4269e0a4cd22bf59e74cd2fc84ec6cbd919daa2e7b4ac9c00ca1e7776f77"
   },
   "r110#1": {
@@ -2670,7 +2670,7 @@
   },
   "floaroma#1": {
    "name": "FLORIST WREN",
-   "inv": "e21e63b931cc99d9d0ae3cbcd929803c2dda8a7318a6595bf7ae4fe0e8646d31",
+   "inv": "8fd108904cc3639934c5384fedd270e367d4e304f6f0b1b39df1a7473a671ab9",
    "design": "a52ecca8e2ae2f63df3880fe8efcab07cec56a5811fc11d6ad11f22eae0b6768"
   },
   "floaroma#2": {
@@ -2890,7 +2890,7 @@
   },
   "r218#0": {
    "name": "CAUSEWAY KEEPER DEL",
-   "inv": "e00ad8d7c116c3bb0c71d980c3f1dc6ee404d08449c46b41bee8388b21ce01de",
+   "inv": "5ed538fa54b8a25d9eda29a12838417796baab11a32e68c47ae33a4002623ec4",
    "design": "9fe0d2d882a26824b99e3f8b9dac29911594c81fd6879bc206e15bca9947c96f"
   },
   "lake-verity#0": {
@@ -3280,7 +3280,7 @@
   },
   "r227#0": {
    "name": "ASH WALKER BRYN",
-   "inv": "672880ef8dc3feb10f7734554cc8cef55bfa93741fa2d9e15c0286c6f0661891",
+   "inv": "edf676582c04c825f5090d27b351f0db775468feeb73a2e5dd6201077236e704",
    "design": "30c311ceda8065670178196708cfd737eca455bb21d0d4e3666586d3399ad0e5"
   },
   "r228#0": {
