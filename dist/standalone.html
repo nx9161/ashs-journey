@@ -146455,7 +146455,7 @@ const ITEMS = {
   thunderstone: { id: 'thunderstone', name: 'Thunder Stone', pocket: 'items', price: 2100, desc: 'Evolves certain Electric lines. The partner refuses it — firmly.' },
   leafstone: { id: 'leafstone', name: 'Leaf Stone', pocket: 'items', price: 2100, desc: 'Evolves certain Grass lines.' },
   moonstone: { id: 'moonstone', name: 'Moon Stone', pocket: 'items', price: 0, desc: 'A stone that fell with the MOONLET legends of Mt. Lunestone.' },
-  sunstone: { id: 'sunstone', name: 'Sun Stone', pocket: 'items', price: 0, desc: 'A stone that glows like bottled morning. Evolves certain sun-loving lines.' },
+  sunstone: { id: 'sunstone', name: 'Sun Stone', pocket: 'items', price: 2100, desc: 'A stone that glows like bottled morning. Evolves certain sun-loving lines.' },
   // Treasures / misc
   nugget: { id: 'nugget', name: 'Nugget', pocket: 'items', price: 10000, desc: 'A gold nugget. Sell it at a mart.' },
   stardust: { id: 'stardust', name: 'Stardust', pocket: 'items', price: 2000, desc: 'Fine red sand. Sell it at a mart.' },
@@ -148523,7 +148523,7 @@ const MAPS2 = {
     ],
     npcs: [
       { x: 13, y: 11, name: 'MART CLERK', art: 'clerk-arden', skin: '#f0c8a0', shirt: '#3a6ac0', pants: '#2a2a3a', hair: '#2a1a0a',
-        mart: { stock: ['pokeball', 'greatball', 'potion', 'superpotion', 'antidote', 'awakening'] },
+        mart: { stock: ['pokeball', 'greatball', 'potion', 'superpotion', 'antidote', 'awakening', 'burnheal', 'iceheal'] },
         dialogue: ["Flintridge Mart — stone-country stock. The Lunestone road eats potions; plan ahead."] },
       { x: 10, y: 4, name: 'COACH', art: 'coach', skin: '#d8a878', shirt: '#c03a3a', pants: '#2a2a3a', hair: '#1a1a1a',
         dialogue: ["Garran's rock-types shrug off electric attacks — your partner's sparks won't cut it in there.", "Catch a FUSSAPE on Route 2 — fighting beats rock, and they learn Low Kick young. Water or grass would work too, but you won't find those this side of the forest.", "You've got heart, kid. Take these Capture Orbs — on the house."],
@@ -148776,7 +148776,7 @@ const MAPS2 = {
     ],
     npcs: [
       { x: 14, y: 3, name: 'MART CLERK', art: 'clerk-arden', skin: '#f0c8a0', shirt: '#3a6ac0', pants: '#2a2a3a', hair: '#2a1a0a',
-        mart: { stock: ['pokeball', 'greatball', 'superpotion', 'hyperpotion', 'antidote', 'parlyzheal', 'revive'] },
+        mart: { stock: ['pokeball', 'greatball', 'superpotion', 'hyperpotion', 'antidote', 'parlyzheal', 'revive', 'burnheal', 'iceheal'] },
         dialogue: ["Tidehaven Mart — bridge-and-river stock, waterproofed twice over."] },
       { x: 17, y: 1, name: 'ODO', art: 'scientist', skin: '#f0c8a0', shirt: '#5d3fa5', pants: '#3a3a4a', hair: '#a05a2a',
         dialogue: ["Heya! I'm Odo — the PC box whiz. My teleport experiment hiccuped and I woke up dressed as a MOONLET.", "My Sea Cottage lab is shuttered while I fix it, so ask me anything here. Your boxes? I built those. You're welcome."] },
@@ -148796,6 +148796,7 @@ const MAPS2 = {
     items: [],
     hidden: [
       { x: 8, y: 2, item: 'nugget', n: 1 },
+      { x: 9, y: 2, item: 'stardust', n: 1 },
     ],
     events: [
       { id: 'ev_rival_bridge', x: 8, y: 1, when: { flagNot: 'ev_rival_bridge_done' } },
@@ -148967,7 +148968,7 @@ const MAPS2 = {
     ],
     npcs: [
       { x: 13, y: 4, name: 'MART CLERK', art: 'clerk-arden', skin: '#f0c8a0', shirt: '#3a6ac0', pants: '#2a2a3a', hair: '#2a1a0a',
-        mart: { stock: ['pokeball', 'greatball', 'superpotion', 'hyperpotion', 'antidote', 'parlyzheal', 'revive'] },
+        mart: { stock: ['pokeball', 'greatball', 'superpotion', 'hyperpotion', 'antidote', 'parlyzheal', 'revive', 'burnheal', 'iceheal'] },
         dialogue: ["Arcport Mart — harbour stock. Everything ferry-proof, gull-proof, and salt-proof."] },
       { x: 3, y: 9, name: 'OFFICER RAE', art: 'officer', skin: '#d8a878', shirt: '#3a6ac0', pants: '#2a2a3a', hair: '#1a1a1a',
         giveMon: { species: 'squirtle', level: 10 },
@@ -149170,7 +149171,7 @@ const MAPS2 = {
       { x: 5, y: 12, name: 'ELIAS', art: 'cast-elias', skin: '#e8b888', shirt: '#50368e', pants: '#4a4a5a', hair: '#c0c0c0',
         giveMon: { species: 'eevee', level: 25 },
         dialogue: ["Atop the old condo I kept a PRISMKIT — bright little thing, brimming with possible futures.", "My traveling days are done. Take PRISMKIT, and let it become whatever your journey needs."] },
-      { x: 11, y: 8, name: 'HOSTESS', art: 'host-arden', skin: '#f0c8a0', shirt: '#e86a5a', pants: '#2a2a3a', hair: '#1a1a1a',
+      { x: 11, y: 8, name: 'HOSTESS', art: 'host-arden', skin: '#f0c8a0', shirt: '#e86a5a', pants: '#2a2a3a', hair: '#1a1a1a', slots: true,
         dialogue: ["Welcome to the Game Corner, hon! Coins, prizes, and absolutely no funny business by the poster. None. Ever.", "The boss counts the slot tokens twice a night. Paranoid? In THIS city? Ha."] },
       { x: 4, y: 8, name: 'PERFUMER', art: 'lady', skin: '#f0c8a0', shirt: '#5d3fa5', pants: '#3a3a4a', hair: '#a05a2a',
         dialogue: ["Verna's perfume is distilled from her own garden. One whiff and even a SOMNIBEAR sighs.", "Careful — her gym smells sweet right up until the Sleep Powder."] },
@@ -149187,6 +149188,7 @@ const MAPS2 = {
     items: [],
     hidden: [
       { x: 8, y: 3, item: 'nugget', n: 1 },
+      { x: 8, y: 2, item: 'stardust', n: 1 },
     ],
     events: [],
     start: null,
@@ -149879,7 +149881,7 @@ const MAPS3 = {
       { x: 9, y: 10, name: 'CHILD', art: 'kid', skin: '#f0c8a0', shirt: '#3a9ac0', pants: '#2a3a4a', hair: '#6a4a2a',
         dialogue: ["My grandma says the tower ghosts are just Kin who loved us too much to leave.", "Do you believe her? I do. It makes the tower feel less scary. Mostly."] },
       { x: 15, y: 11, name: 'MART CLERK', art: 'clerk-arden', skin: '#f0c8a0', shirt: '#3a6ac0', pants: '#2a2a3a', hair: '#1a1a2a',
-        mart: { stock: ['pokeball', 'greatball', 'superpotion', 'hyperpotion', 'antidote', 'awakening'] },
+        mart: { stock: ['pokeball', 'greatball', 'superpotion', 'hyperpotion', 'antidote', 'awakening', 'burnheal', 'iceheal'] },
         dialogue: ["Hushmoor Mart. Quiet shelves, honest prices. Travelers heading south stock up on Antidotes — the fishing road is all fangs."] },
     ],
     encounters: null,
@@ -150164,7 +150166,7 @@ const MAPS3 = {
       { x: 3, y: 9, name: 'ZOO FAN', art: 'lady', skin: '#f0c8a0', shirt: '#e08a3a', pants: '#2c3049', hair: '#7a4a1a',
         dialogue: ["The zoo's NURSELING waved at me once. WAVED. I think about it every day.", "Marek's gym is full of invisible walls. Ninjas, man. Ninjas."] },
       { x: 15, y: 8, name: 'MART CLERK', art: 'clerk-arden', skin: '#f0c8a0', shirt: '#3a6ac0', pants: '#2a2a3a', hair: '#1a1a2a',
-        mart: { stock: ['greatball', 'ultraball', 'hyperpotion', 'fullheal', 'revive', 'antidote'] },
+        mart: { stock: ['greatball', 'ultraball', 'hyperpotion', 'fullheal', 'revive', 'antidote', 'burnheal', 'iceheal'] },
         dialogue: ["Bramble Mart! Safari-goers, take note: Ultra Balls and Full Heals, right here, no mud required."] },
       // Wave 5b: AUNTIE MOSS moved into her house (house-fuchsia in
       // maps4.mjs) — her dialogue names it as hers; same NPC, same lines.
@@ -150533,6 +150535,7 @@ const MAPS3 = {
     ],
     hidden: [
       { x: 2, y: 9, item: 'nugget', n: 1 },
+      { x: 2, y: 10, item: 'starpiece', n: 1 },
     ],
     events: [
       { id: 'ev_articuno', x: 8, y: 6, when: { flagNot: 'ev_articuno_done' } },
@@ -150588,7 +150591,7 @@ const MAPS3 = {
       { x: 12, y: 8, name: 'DR. EMBER', art: 'scientist', skin: '#f0c8a0', shirt: '#f0f0f0', pants: '#4a4a5a', hair: '#e07830', revive: true,
         dialogue: ["The lab behind me coaxes life out of stone — bring a fossil, any fossil, and our machines will do the rest.", "Helix, dome, even amber older than the island. Stone remembers, trainer. We just remind it how."] },
       { x: 14, y: 11, name: 'MART CLERK', art: 'clerk-arden', skin: '#f0c8a0', shirt: '#3a6ac0', pants: '#2a2a3a', hair: '#1a1a2a',
-        mart: { stock: ['ultraball', 'hyperpotion', 'maxpotion', 'fullrestore', 'revive', 'firestone', 'waterstone', 'thunderstone', 'leafstone'] },
+        mart: { stock: ['ultraball', 'hyperpotion', 'maxpotion', 'fullrestore', 'revive', 'firestone', 'waterstone', 'thunderstone', 'leafstone', 'sunstone', 'ether', 'maxether', 'elixir', 'tm01', 'tm02', 'tm03', 'tm05'] },
         dialogue: ["Caldera Mart — last proper shop before the League road turns north. Stones, balls, and burn insurance."] }
     ],
     encounters: null,
@@ -150902,7 +150905,7 @@ const MAPS3 = {
     ],
     npcs: [
       { x: 14, y: 11, name: 'MART CLERK', art: 'clerk-arden', skin: '#f0c8a0', shirt: '#3a6ac0', pants: '#2a2a3a', hair: '#1a1a1a',
-        mart: { stock: ['ultraball', 'maxpotion', 'fullrestore', 'maxrevive', 'fullheal'] },
+        mart: { stock: ['ultraball', 'maxpotion', 'fullrestore', 'maxrevive', 'fullheal', 'ether', 'maxether', 'elixir', 'tm06', 'tm08', 'tm09', 'tm10'] },
         dialogue: ["Last shop on the mountain, trainer. Whatever you're missing, you're missing it all the way down."] },
       { x: 9, y: 7, name: 'LEAGUE GUIDE', art: 'clerk-arden', skin: '#e8b888', shirt: '#6a5a8a', pants: '#2a2a3a', hair: '#c0c0c0',
         dialogue: ["Four elites, one champion, zero exits once the first door shuts. Heal here. Save here. Breathe here.", "Win, and the Hall of Fame takes your team's names forever. Lose, and the mountain walk is... educational."] },
@@ -151109,7 +151112,7 @@ const MAPS3 = {
       // Wave T1: the Mart's own clerk, re-seated from the west field
       // to the main street at his shop's east corner.
       { x: 14, y: 9, name: 'MART CLERK', art: 'clerk-arden', skin: '#f0c8a0', shirt: '#3a6ac0', pants: '#2a2a3a', hair: '#1a1a1a',
-        mart: { stock: ['pokeball', 'greatball', 'potion', 'superpotion', 'antidote', 'awakening'] },
+        mart: { stock: ['pokeball', 'greatball', 'potion', 'superpotion', 'antidote', 'awakening', 'burnheal', 'iceheal'] },
         dialogue: ["Dawnwick Mart — small shelves, honest prices. Everything a first road needs."] },
       { x: 10, y: 4, name: 'VALE', art: 'gary', skin: '#f0c8a0', shirt: '#3a5a9a', pants: '#2a2a3a', hair: '#6a4a2a',
         dialogue: ["Yo, {player}! The professor gave me a PRISMKIT — fluffy, clever, and all mine!", "He says it'll evolve to match how I battle. Just watch — we'll be champions!"] },
@@ -152246,7 +152249,9 @@ const MAPS5 = {
             "superpotion",
             "hyperpotion",
             "revive",
-            "antidote"
+            "antidote",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -152591,7 +152596,9 @@ const MAPS5 = {
             "greatball",
             "superpotion",
             "antidote",
-            "awakening"
+            "awakening",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -153206,7 +153213,9 @@ const MAPS5 = {
             "superpotion",
             "hyperpotion",
             "revive",
-            "antidote"
+            "antidote",
+            "burnheal",
+            "iceheal"
           ]
         }
       },
@@ -153600,7 +153609,9 @@ const MAPS5 = {
             "superpotion",
             "hyperpotion",
             "antidote",
-            "parlyzheal"
+            "parlyzheal",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -154277,7 +154288,14 @@ const MAPS5 = {
             "hyperpotion",
             "maxpotion",
             "fullrestore",
-            "revive"
+            "revive",
+            "ether",
+            "maxether",
+            "elixir",
+            "tm12",
+            "tm13",
+            "tm14",
+            "tm15"
           ]
         }
       }
@@ -154615,7 +154633,14 @@ const MAPS5 = {
             "hyperpotion",
             "maxpotion",
             "fullrestore",
-            "revive"
+            "revive",
+            "ether",
+            "maxether",
+            "elixir",
+            "tm16",
+            "tm17",
+            "tm18",
+            "tm19"
           ]
         }
       },
@@ -157224,7 +157249,9 @@ const MAPS6 = {
             "potion",
             "superpotion",
             "antidote",
-            "awakening"
+            "awakening",
+            "burnheal",
+            "iceheal"
           ]
         }
       },
@@ -157534,6 +157561,7 @@ const MAPS6 = {
         "shirt": "#3a6ac0",
         "pants": "#2a3a4a",
         "hair": "#1a1a1a",
+        "give": { "flag": "gift_oldrod", "items": { "oldrod": 1 }, "text": "Old Rod" },
         "dialogue": [
           "The pond's stocked by the city, but the big ones are nobody's fools.",
           "Flowers on the water, flowers on the wind. Blossom earns its name."
@@ -157586,7 +157614,9 @@ const MAPS6 = {
             "potion",
             "superpotion",
             "antidote",
-            "awakening"
+            "awakening",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -157936,7 +157966,9 @@ const MAPS6 = {
             "potion",
             "superpotion",
             "antidote",
-            "awakening"
+            "awakening",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -158298,7 +158330,9 @@ const MAPS6 = {
             "hyperpotion",
             "antidote",
             "parlyzheal",
-            "revive"
+            "revive",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -159073,7 +159107,9 @@ const MAPS6 = {
             "hyperpotion",
             "antidote",
             "parlyzheal",
-            "revive"
+            "revive",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -161902,6 +161938,7 @@ const MAPS6 = {
         "shirt": "#3a6ac0",
         "pants": "#2a3a4a",
         "hair": "#1a1a1a",
+        "give": { "flag": "gift_itemfinder", "items": { "itemfinder": 1 }, "text": "Itemfinder" },
         "dialogue": [
           "The lab tracks every registered egg in western Yamato. Every one.",
           "Professor Linden names his notebooks by year and by weather. It works for him."
@@ -164343,7 +164380,9 @@ const MAPS6 = {
             "hyperpotion",
             "antidote",
             "parlyzheal",
-            "revive"
+            "revive",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -164741,7 +164780,11 @@ const MAPS6 = {
             "hyperpotion",
             "fullheal",
             "revive",
-            "superpotion"
+            "superpotion",
+            "tm20",
+            "tm21",
+            "tm22",
+            "tm23"
           ]
         }
       }
@@ -165063,7 +165106,11 @@ const MAPS6 = {
             "hyperpotion",
             "fullheal",
             "revive",
-            "superpotion"
+            "superpotion",
+            "tm24",
+            "tm25",
+            "tm26",
+            "tm27"
           ]
         }
       }
@@ -166880,6 +166927,7 @@ const MAPS6 = {
         "shirt": "#3a6ac0",
         "pants": "#2a3a4a",
         "hair": "#1a1a1a",
+        "give": { "flag": "gift_goodrod", "items": { "goodrod": 1 }, "text": "Good Rod" },
         "dialogue": [
           "Forty years I've fished this lake. This season the WRATHWYRM run shallow and angry, and the shallows run red.",
           "Something under that water is hurting, trainer. Fish can tell. So can old men."
@@ -169716,7 +169764,9 @@ const MAPS7 = {
             "potion",
             "superpotion",
             "antidote",
-            "awakening"
+            "awakening",
+            "burnheal",
+            "iceheal"
           ]
         }
       },
@@ -169887,7 +169937,10 @@ const MAPS7 = {
       {"x": 11, "y": 11, "name": "TRACKER ODO", "art": "cast-odo-tracker", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["Footprints tell you who passed, what they carried, and whether they were running.", "Something rare-footed crossed the north shore last week. Four toes. I said nothing to anyone but you."]},
       {"x": 17, "y": 6, "name": "MIRA", "art": "cast-mira-oldale", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["The flower clock blooms on the hour. The whole town sets its heart by it.", "Eldergrove is small because the roads took the rest. We don't mind."]},
       {"x": 5, "y": 13, "name": "OLD SETH", "art": "cast-seth", "skin": "#e8b888", "shirt": "#b0503c", "pants": "#2a2a3a", "hair": "#5a3a2a", "dialogue": ["Every trainer in Maris has stood where you're standing, deciding.", "Decide slow, walk fast. That's the whole secret, and it isn't one."]},
-      {"x": 8, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Eldergrove Mart — first supplies on the road north. The flower seeds are not for sale. Again."], "mart": {"stock": ["pokeball", "greatball", "potion", "superpotion", "antidote", "awakening"]}},
+      {"x": 8, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Eldergrove Mart — first supplies on the road north. The flower seeds are not for sale. Again."], "mart": {"stock": ["pokeball", "greatball", "potion", "superpotion", "antidote", "awakening",
+            "burnheal",
+            "iceheal"
+          ]}},
     ],
     "encounters": {"rate": 0.12, "table": [{"species": "zigzagoon", "min": 201, "max": 205, "weight": 28}, {"species": "poochyena", "min": 201, "max": 205, "weight": 26}, {"species": "wurmple", "min": 202, "max": 205, "weight": 20}, {"species": "lotad", "min": 202, "max": 206, "weight": 12}, {"species": "seedot", "min": 202, "max": 206, "weight": 12}], "water": [{"species": "tentacool", "min": 202, "max": 210, "weight": 28}, {"species": "magikarp", "min": 202, "max": 208, "weight": 24}, {"species": "wingull", "min": 203, "max": 210, "weight": 20}, {"species": "pelipper", "min": 206, "max": 212, "weight": 8}], "waterRate": 0.08},
     "items": [],
@@ -169949,7 +170002,10 @@ const MAPS7 = {
       {"x": 11, "y": 6, "name": "EMIL’S NEIGHBOR UNA", "art": "cast-una", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["A shy boy from this street went out with a borrowed Kin and came back standing taller.", "The gym leader's family keeps the ponds. Balance is a household habit here."]},
       {"x": 20, "y": 6, "name": "BALANCE KEEPER ORIN", "art": "gent", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["I trim the pond reeds to the same height on both banks. It matters. It does.", "Route 104's woods begin north of town. Mind the DOZSLOTH — they mind nothing."]},
       {"x": 10, "y": 15, "name": "FISHER LIO", "art": "cast-lio-fisher", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["Pond fishing is patience practice. The gym is the exam.", "STRIDLET walk the surface here like it owes them money."]},
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Meadowbrook Mart — woods-ready stock. Bug spray is a state of mind; we sell the other kind too."], "mart": {"stock": ["pokeball", "greatball", "potion", "superpotion", "antidote", "awakening"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Meadowbrook Mart — woods-ready stock. Bug spray is a state of mind; we sell the other kind too."], "mart": {"stock": ["pokeball", "greatball", "potion", "superpotion", "antidote", "awakening",
+            "burnheal",
+            "iceheal"
+          ]}},
     ],
     "encounters": {"rate": 0.12, "table": [{"species": "zigzagoon", "min": 203, "max": 207, "weight": 24}, {"species": "poochyena", "min": 203, "max": 207, "weight": 20}, {"species": "wurmple", "min": 203, "max": 207, "weight": 16}, {"species": "taillow", "min": 204, "max": 208, "weight": 16}, {"species": "lotad", "min": 203, "max": 207, "weight": 12}, {"species": "surskit", "min": 204, "max": 208, "weight": 12}], "water": [{"species": "tentacool", "min": 202, "max": 210, "weight": 28}, {"species": "magikarp", "min": 202, "max": 208, "weight": 24}, {"species": "wingull", "min": 203, "max": 210, "weight": 20}, {"species": "pelipper", "min": 206, "max": 212, "weight": 8}], "waterRate": 0.08},
     "items": [],
@@ -170011,7 +170067,10 @@ const MAPS7 = {
       {"x": 11, "y": 7, "name": "NORWICK RESEARCHER PELL", "art": "cast-pell-norwick", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["We turned a fossil into a living Kin in this building. Twice. The paperwork was the hard part.", "Mr. Castellan collects rare stones the way other presidents collect ties."]},
       {"x": 18, "y": 11, "name": "CUTTER’S APPRENTICE RUE", "art": "cast-rue-cutter", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["The Cutter's house hands out field craft to anyone who asks nicely.", "Route 116 east ends at a tunnel the HUSHLET own. Bring earplugs and respect."]},
       {"x": 7, "y": 14, "name": "TRAINER SCHOOL KID MOSS", "art": "cast-moss-school", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["Our teacher makes us battle the gym leader's portrait. It has never lost.", "Rock types run this town's gym AND its quarries. Copperton is honest about its geology."]},
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#2a1a0a", "dialogue": ["Copperton Mart — company-town stock, company-town prices. The fossils are display only."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#2a1a0a", "dialogue": ["Copperton Mart — company-town stock, company-town prices. The fossils are display only."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive",
+            "burnheal",
+            "iceheal"
+          ]}},
     ],
     "encounters": {"rate": 0.12, "table": [{"species": "zigzagoon", "min": 207, "max": 212, "weight": 24}, {"species": "poochyena", "min": 207, "max": 212, "weight": 20}, {"species": "taillow", "min": 208, "max": 213, "weight": 18}, {"species": "nincada", "min": 208, "max": 213, "weight": 14}, {"species": "whismur", "min": 209, "max": 213, "weight": 12}, {"species": "skitty", "min": 208, "max": 212, "weight": 12}], "water": [{"species": "tentacool", "min": 202, "max": 210, "weight": 28}, {"species": "magikarp", "min": 202, "max": 208, "weight": 24}, {"species": "wingull", "min": 203, "max": 210, "weight": 20}, {"species": "pelipper", "min": 206, "max": 212, "weight": 8}], "waterRate": 0.08},
     "items": [],
@@ -170077,7 +170136,10 @@ const MAPS7 = {
       {"x": 18, "y": 15, "name": "BOATMAN SULA", "art": "cast-sula-boatman", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["My run is the Fairhaven crossing by way of the surf roads — or straight across my bow, your choice.", "No tickets, no fuss. The island provides."], "ferry": "slateport"},
       {"x": 10, "y": 11, "name": "TRENDWATCHER IO", "art": "cast-io-trend", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["Today's trendy phrase is 'GRANITE BREAKFAST.' Tomorrow it will be something else. It is always something else.", "The gym leader surfs before dawn. The whole island sets its watch by his board."]},
       {"x": 23, "y": 6, "name": "FISHERMAN KETT", "art": "fisher", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["Cave dark, sea bright — Mistford lives between the two.", "STINGEL own the east road. Swim polite."]},
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a2a4a", "dialogue": ["Mistford Mart — island stock, ferried in. If the boat's late, so are we."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a2a4a", "dialogue": ["Mistford Mart — island stock, ferried in. If the boat's late, so are we."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive",
+            "burnheal",
+            "iceheal"
+          ]}},
     ],
     "encounters": {"rate": 0.12, "table": [{"species": "wingull", "min": 209, "max": 214, "weight": 26}, {"species": "tentacool", "min": 209, "max": 214, "weight": 20}, {"species": "zigzagoon", "min": 209, "max": 214, "weight": 16}, {"species": "azurill", "min": 210, "max": 215, "weight": 12}, {"species": "pelipper", "min": 211, "max": 215, "weight": 10}], "water": [{"species": "tentacool", "min": 208, "max": 216, "weight": 28}, {"species": "magikarp", "min": 208, "max": 214, "weight": 22}, {"species": "wingull", "min": 209, "max": 216, "weight": 20}, {"species": "pelipper", "min": 212, "max": 218, "weight": 10}], "waterRate": 0.08},
     "items": [],
@@ -170146,7 +170208,10 @@ const MAPS7 = {
       {"x": 11, "y": 13, "name": "MARKET CRIER VESK", "art": "cast-vesk-crier", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["Berries! Stones! A chair shaped like a SPOUTLET! The market provides!", "Captain Merrick's shipyard builds hulls at the north end. Fine work, slow varnish."]},
       {"x": 24, "y": 7, "name": "MERRICK’S APPRENTICE LIO", "art": "cast-lio-apprentice", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["The Captain's new submersible part went missing between the dock and the museum. Again.", "Maritime Museum's queue is longest at opening. The exhibits don't mind."]},
       {"x": 5, "y": 15, "name": "BEACHCOMBER ANA", "art": "cast-ana", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["The tide delivers the market half its stock and all of its gossip.", "Route 110's cycling road runs north to Lilac, humming the whole way."]},
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a2a4a", "dialogue": ["Fairhaven Mart — harbor stock. Everything smells faintly of rope and triumph."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a2a4a", "dialogue": ["Fairhaven Mart — harbor stock. Everything smells faintly of rope and triumph."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive",
+            "burnheal",
+            "iceheal"
+          ]}},
     ],
     "encounters": {"rate": 0.12, "table": [{"species": "wingull", "min": 213, "max": 219, "weight": 26}, {"species": "tentacool", "min": 213, "max": 219, "weight": 22}, {"species": "zigzagoon", "min": 213, "max": 219, "weight": 16}, {"species": "pelipper", "min": 215, "max": 220, "weight": 10}, {"species": "minun", "min": 215, "max": 220, "weight": 6}, {"species": "plusle", "min": 215, "max": 220, "weight": 6}], "water": [{"species": "tentacool", "min": 212, "max": 220, "weight": 26}, {"species": "magikarp", "min": 212, "max": 218, "weight": 20}, {"species": "wingull", "min": 213, "max": 220, "weight": 20}, {"species": "pelipper", "min": 216, "max": 222, "weight": 10}, {"species": "wailmer", "min": 215, "max": 222, "weight": 8}], "waterRate": 0.08},
     "items": [],
@@ -170213,7 +170278,10 @@ const MAPS7 = {
       {"x": 11, "y": 7, "name": "RYDEL’S MECHANIC JUNO", "art": "cast-juno-mechanic", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["Rydel's Cycles, north street: first bike's a loaner if your legs look honest.", "The cycling road south is my commute and my religion."]},
       {"x": 18, "y": 12, "name": "VOLT FANATIC PELL", "art": "cast-pell", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["The gym leader built half this city's grid by hand. The humming is him, saying hello.", "PLUSQUEAK and MINUSQUEAK hold hands on Route 110. Science cannot explain it. Olin can."]},
       {"x": 8, "y": 14, "name": "CORNER REGULAR VEDA", "art": "cast-veda", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["I come for the lights and stay for the company. The coins are a rumor.", "Wildflower's contest hall is a walk west through Route 117's flower fields. Prettier than winning."]},
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a2a4a", "dialogue": ["Lilac Mart — crossroads stock. If the region sells it, it passes through us."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a2a4a", "dialogue": ["Lilac Mart — crossroads stock. If the region sells it, it passes through us."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive",
+            "burnheal",
+            "iceheal"
+          ]}},
     ],
     "encounters": {"rate": 0.12, "table": [{"species": "zigzagoon", "min": 216, "max": 222, "weight": 22}, {"species": "poochyena", "min": 216, "max": 222, "weight": 18}, {"species": "electrike", "min": 217, "max": 223, "weight": 18}, {"species": "plusle", "min": 217, "max": 223, "weight": 10}, {"species": "minun", "min": 217, "max": 223, "weight": 10}, {"species": "gulpin", "min": 218, "max": 223, "weight": 12}, {"species": "roselia", "min": 218, "max": 223, "weight": 10}], "water": [{"species": "tentacool", "min": 212, "max": 220, "weight": 26}, {"species": "magikarp", "min": 212, "max": 218, "weight": 20}, {"species": "wingull", "min": 213, "max": 220, "weight": 20}, {"species": "pelipper", "min": 216, "max": 222, "weight": 10}, {"species": "wailmer", "min": 215, "max": 222, "weight": 8}], "waterRate": 0.08},
     "items": [],
@@ -170267,7 +170335,10 @@ const MAPS7 = {
       {"x": 9, "y": 13, "text": "WILDFLOWER TOWN — West: COPPERBORE TUNNEL · East: ROUTE 117."}
     ],
     "npcs": [
-      {"x": 22, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a2a", "dialogue": ["Wildflower Mart — contest-town shelves, ribbon not included."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
+      {"x": 22, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a2a", "dialogue": ["Wildflower Mart — contest-town shelves, ribbon not included."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive",
+            "burnheal",
+            "iceheal"
+          ]}},
       {"x": 12, "y": 6, "name": "CONTEST AUNTIE ROSA", "art": "cast-rosa", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["A ribbon is just a judge admitting, in writing, that your Kin shone.", "My ROSEFAE has opinions about the hall's lighting. All of them correct."]},
       {"x": 21, "y": 13, "name": "EMIL’S UNCLE PIOTR", "art": "cast-piotr-uncle", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["My nephew went out to catch his first Kin and came back a trainer. This town's air, I say.", "The tunnel air does my lungs good. The fresh side of the hill is this one."]},
       {"x": 8, "y": 14, "name": "GARDENER FENN", "art": "cast-fenn-gardener", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["I mow around the wildflowers. The wildflowers were the point.", "Battle Tent hopefuls train on the north lawn at dawn. Quietly. It's Wildflower."]},
@@ -172353,7 +172424,12 @@ const MAPS7 = {
       {"x": 12, "y": 13, "name": "CONTEST FAN YUKI", "art": "cast-yuki-fan", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["Four halls, four ribbons — and this is the grandest stage of the four, everyone agrees.", "I practise my appeals on the pier. The BRINEGULL are brutal judges."]},
       {"x": 18, "y": 11, "name": "HARBOURMASTER DOSS", "art": "cast-doss-harbour", "hoenn": "harbourmaster", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["Ships, subs, and things that are neither — this harbour has berthed them all and logged half.", "East is open sea to Starfall. Mind the trench on 124; the divers talk about it like a door."]},
       {"x": 7, "y": 14, "name": "SHOPPER MIREL", "art": "cast-mirel", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["The department store's top floor sells what the marts dream about. I dream back, politely.", "A team in red was seen at the west cave mouth. A team in blue at the east. The gulls saw both first."]},
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a1a", "dialogue": ["Lotus Cove Mart — port stock, contest ribbons not included."], "mart": {"stock": ["greatball", "ultraball", "hyperpotion", "fullheal", "revive", "superpotion"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a1a", "dialogue": ["Lotus Cove Mart — port stock, contest ribbons not included."], "mart": {"stock": ["greatball", "ultraball", "hyperpotion", "fullheal", "revive", "superpotion",
+            "tm34",
+            "tm35",
+            "tm36",
+            "tm37"
+          ]}},
     ],
     "encounters": {"rate": 0.12, "table": [{"species": "wingull", "min": 258, "max": 265, "weight": 24}, {"species": "kecleon", "min": 258, "max": 265, "weight": 18}, {"species": "linoone", "min": 260, "max": 267, "weight": 12}, {"species": "shuppet", "min": 259, "max": 266, "weight": 12}, {"species": "pelipper", "min": 261, "max": 268, "weight": 10}, {"species": "roselia", "min": 259, "max": 265, "weight": 12}], "water": [{"species": "tentacool", "min": 258, "max": 266, "weight": 24}, {"species": "tentacruel", "min": 262, "max": 268, "weight": 6}, {"species": "wingull", "min": 258, "max": 266, "weight": 20}, {"species": "pelipper", "min": 261, "max": 268, "weight": 10}, {"species": "magikarp", "min": 258, "max": 264, "weight": 14}, {"species": "wailmer", "min": 260, "max": 268, "weight": 10}, {"species": "carvanha", "min": 260, "max": 267, "weight": 10}, {"species": "sharpedo", "min": 263, "max": 268, "weight": 5}], "waterRate": 0.08},
     "items": [],
@@ -172477,7 +172553,7 @@ const MAPS7 = {
     "npcs": [
       {"x": 11, "y": 7, "name": "CAVE KEEPER ANTHEA", "art": "cast-anthea", "skin": "#e8b888", "shirt": "#b0503c", "pants": "#2a2a3a", "hair": "#5a3a2a", "dialogue": ["The Worldroot Cave is not locked. It is listened to. There is a difference, and the city knows it.", "Two great sleeps meet in stories of this crater. The lake keeps both their dreams polite."]},
       {"x": 19, "y": 13, "name": "CASPIAN FAN RUE", "art": "cast-rue-caspian", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["Our gym leader paints battles the way the lake paints mornings: on purpose, beautifully.", "When the sky over the crater changes its mind, the whole city watches the lake first."]},
-      {"x": 6, "y": 14, "name": "FISHER ONEN", "art": "cast-onen", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["I fish a lake inside a volcano on an island in the sea. Geography gave up; I didn’t.", "Something old circles the deep trench outside the crater wall. The divers wave at it. Carefully."]},
+      {"x": 6, "y": 14, "name": "FISHER ONEN", "art": "cast-onen", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["I fish a lake inside a volcano on an island in the sea. Geography gave up; I didn’t.", "Something old circles the deep trench outside the crater wall. The divers wave at it. Carefully."], "give": {"flag": "gift_superrod", "items": {"superrod": 1}, "text": "Super Rod"}},
       {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a0a", "dialogue": ["Craterlake Mart — crater stock. Everything arrived by air or by nerve."], "mart": {"stock": ["ultraball", "hyperpotion", "fullheal", "revive", "maxpotion", "superpotion"]}},
     ],
     "encounters": {"rate": 0.12, "table": [{"species": "wingull", "min": 272, "max": 279, "weight": 24}, {"species": "pelipper", "min": 274, "max": 281, "weight": 12}, {"species": "azurill", "min": 272, "max": 279, "weight": 12}, {"species": "surskit", "min": 273, "max": 280, "weight": 10}, {"species": "masquerain", "min": 275, "max": 281, "weight": 8}, {"species": "linoone", "min": 273, "max": 280, "weight": 10}], "water": [{"species": "tentacool", "min": 270, "max": 278, "weight": 24}, {"species": "tentacruel", "min": 274, "max": 280, "weight": 6}, {"species": "wingull", "min": 270, "max": 278, "weight": 20}, {"species": "pelipper", "min": 273, "max": 280, "weight": 10}, {"species": "magikarp", "min": 270, "max": 276, "weight": 14}, {"species": "wailmer", "min": 272, "max": 280, "weight": 10}, {"species": "carvanha", "min": 272, "max": 279, "weight": 10}, {"species": "sharpedo", "min": 275, "max": 280, "weight": 5}], "waterRate": 0.08},
@@ -172588,7 +172664,15 @@ const MAPS7 = {
       {"x": 16, "y": 13, "text": "PERENNIAL CITY — The league city at the end of every Maris road. Eight badges open Crown Road; the Conference waits on the plateau above."}
     ],
     "npcs": [
-      {"x": 9, "y": 12, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a0a", "dialogue": ["Perennial Mart — league-grade stock for the Conference road."], "mart": {"stock": ["ultraball", "maxpotion", "fullrestore", "maxrevive", "fullheal"]}},
+      {"x": 9, "y": 12, "name": "MART CLERK", "art": "clerk-maris", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a0a", "dialogue": ["Perennial Mart — league-grade stock for the Conference road."], "mart": {"stock": ["ultraball", "maxpotion", "fullrestore", "maxrevive", "fullheal",
+            "ether",
+            "maxether",
+            "elixir",
+            "tm28",
+            "tm31",
+            "tm32",
+            "tm33"
+          ]}},
       {"x": 8, "y": 14, "name": "CONFERENCE HERALD VOSS", "art": "cast-voss", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["Bracket season, the plateau fills with flags and the falls applaud everything.", "Win or lose, a Conference run here ends the same way: one match the whole region remembers."]},
       {"x": 22, "y": 12, "name": "ELITE GREETER SABLE", "art": "cast-sable", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["I have checked eight badges at this gate more times than the falls have fish. Show me yours when you’re ready.", "A man from the Trial Grounds scouted last year’s final from the back row. He took notes. Pages of them."]},
       {"x": 26, "y": 14, "name": "FINALIST’S SISTER KIT", "art": "cast-kit", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["My brother lost in the semi-final and calls it the best week of his life. Grown-ups are strange.", "The champion’s road is through the mountain. The mountain grades harder than any gym."]},
@@ -175565,7 +175649,10 @@ const MAPS9 = {
       {"x": 15, "y": 5, "text": "CLOVER TOWN — East: ROUTE 201 · West: LAKE CANDOR."}
     ],
     "npcs": [
-      {"x": 19, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Clover Town Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "potion", "superpotion", "antidote", "awakening"]}},
+      {"x": 19, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Clover Town Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "potion", "superpotion", "antidote", "awakening",
+            "burnheal",
+            "iceheal"
+          ]}},
       {"x": 8, "y": 7, "name": "MOM’S NEIGHBOR ASHA", "art": "cast-asha", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["Two kids in this town dream louder than the lake birds. The whole street can hear them growing.", "Professor Sorrel's lab is one town east. The road there is short; the road back always feels shorter."]},
       {"x": 19, "y": 6, "name": "PIP ELDER", "art": "cast-elder-pip", "skin": "#e8b888", "shirt": "#b0503c", "pants": "#2a2a3a", "hair": "#5a3a2a", "dialogue": ["I have watched forty springs come to Clover. Each one brings a trainer out of it.", "Mind the lake mist at dawn. It has opinions."]},
       {"x": 6, "y": 13, "name": "YOUNGSTER TAM", "art": "cast-tam", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["When I start, I'm going EAST first. East is where journeys live. Then west. Then everywhere.", "The lake cave smells like rain that never left."]},
@@ -175632,7 +175719,10 @@ const MAPS9 = {
       {"x": 10, "y": 5, "text": "SHINGLE TOWN — West: ROUTE 201 · North: ROUTE 202 · South: ROUTE 219."}
     ],
     "npcs": [
-      {"x": 17, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Shingle Town Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "potion", "superpotion", "antidote", "awakening"]}},
+      {"x": 17, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Shingle Town Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "potion", "superpotion", "antidote", "awakening",
+            "burnheal",
+            "iceheal"
+          ]}},
       {"x": 11, "y": 7, "name": "LAB AIDE FERN", "art": "cast-fern-lab", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["The Professor's bark is worse than his fieldwork, and his fieldwork once involved a STRAPTOR.", "Revelry's towers are a walk north. The city never sleeps; it broadcasts."]},
       {"x": 19, "y": 13, "name": "BEACHCOMBER ANA", "art": "cast-ana", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["TIDESLUG change colour with the coast here. The lab writes it down; the beach just does it.", "Clover is west, past the first grass of the journey."]},
       {"x": 6, "y": 10, "name": "YOUNGSTER RUE", "art": "cast-rue-youngster", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["I race the BRINEGULL along the shore. The BRINEGULL are winning on points.", "Route 202's grass rustles at knee height. That's the sound of starting."]},
@@ -175702,7 +175792,10 @@ const MAPS9 = {
       {"x": 2, "y": 13, "text": "REVELRY CITY — South: ROUTE 202 · East: ROUTE 203 · North: ROUTE 204 · West: ROUTE 218."}
     ],
     "npcs": [
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Revelry City Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["Revelry City Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive",
+            "burnheal",
+            "iceheal"
+          ]}},
       {"x": 11, "y": 7, "name": "BROADCAST INTERN VESK", "art": "cast-vesk-intern", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["I fetch coffee for people whose faces are on the building. The building is also their face. It's a lot.", "West gate: the causeway over the water to Bridgeport. East: Coalseam's smoke. North: flower country."]},
       {"x": 18, "y": 12, "name": "CITY KID MOSS", "art": "kid", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["The condos have a hundred windows and every one has a Kin in it. I counted the lit ones.", "My NAPSEER teleports to school before I do. Every day. Show-off."]},
       {"x": 7, "y": 16, "name": "COMMUTER UNA", "art": "cast-una-commuter", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["Coalseam miners, Bridgeport sailors, Honeyfield florists — this city's platforms hold all of Borea at rush hour.", "The TV station lets visitors watch a recording. The cameras are kind. Mostly."]},
@@ -175761,7 +175854,10 @@ const MAPS9 = {
       {"x": 1, "y": 13, "text": "COALSEAM CITY — The coal town. The mine runs under it, the museum remembers over it, and the gym sorts the strong from the stubborn."}
     ],
     "npcs": [
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#3a2a1a", "dialogue": ["Coalseam City Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#3a2a1a", "dialogue": ["Coalseam City Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive",
+            "burnheal",
+            "iceheal"
+          ]}},
       {"x": 11, "y": 7, "name": "MINER BRAM", "art": "cast-bram-miner", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["Forty carts a day come up out of that dark, and every one of them sings on the rails.", "The gym leader is a miner first. His Rock types have calluses."]},
       {"x": 18, "y": 13, "name": "MUSEUM GUIDE SOL", "art": "cast-sol-guide", "skin": "#c89878", "shirt": "#2a7a6a", "pants": "#3a3a4a", "hair": "#7a4a1a", "dialogue": ["We revive fossils in the museum lab — old stone into living proof.", "North road climbs to the Heritage side of the mountain country. East: Mt. Apex's own door."]},
       {"x": 7, "y": 10, "name": "APPRENTICE RUE", "art": "cast-rue-apprentice", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["I polish the museum's RAMOSAUR skull every morning. It grins. I grin back.", "MUSCLING carry what the carts can't. Nobody here lifts alone."]},
@@ -175818,7 +175914,10 @@ const MAPS9 = {
       {"x": 21, "y": 15, "text": "HONEYFIELD TOWN — A town of flowers, honey, and unhurried bees. East: the windworks valley. South: the Ruined Path home."}
     ],
     "npcs": [
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#3a2a1a", "dialogue": ["Honeyfield Town Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#3a2a1a", "dialogue": ["Honeyfield Town Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive",
+            "burnheal",
+            "iceheal"
+          ]}},
       {"x": 12, "y": 6, "name": "FLORIST WREN", "art": "cast-wren-florist", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["Every roof in Honeyfield is a garden that got promoted.", "HEXABEE read the flower fields like a newspaper. Today's headline is always the same: more flowers."]},
       {"x": 19, "y": 13, "name": "BEEKEEPER ORIN", "art": "cast-orin-bee", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["Honey sweetens the sap, the sap sweetens the trees, the trees sweeten everything else.", "The windworks turbines east keep the valley's hair combed."]},
       {"x": 8, "y": 14, "name": "MEADOW KID FENN", "art": "cast-fenn-meadow", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["I can name forty flowers and eleven bees. The bees can name me.", "ORCHLET ripen twice as fast when you compliment the tree. Science, probably."]},
@@ -178254,7 +178353,12 @@ const MAPS9 = {
     ],
     "npcs": [
       {"x": 13, "y": 13, "name": "CAPT NORTHSTAR", "art": "cast-northstar", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["The northern run — Clashfield, out on the Battle Zone island. My boat respects the ice and nothing else.", "Trainers come back from that island taller. Or quieter. Both are forms of taller."], "ferry": "fight-area"},
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a2a", "dialogue": ["Rimefall City Mart — stocked for the road ahead."], "mart": {"stock": ["ultraball", "hyperpotion", "maxpotion", "fullheal", "revive", "escaperope"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a2a", "dialogue": ["Rimefall City Mart — stocked for the road ahead."], "mart": {"stock": ["ultraball", "hyperpotion", "maxpotion", "fullheal", "revive", "escaperope",
+            "tm43",
+            "tm44",
+            "tm45",
+            "tm46"
+          ]}},
       {"x": 11, "y": 7, "name": "TEMPLE ACOLYTE REN", "art": "cast-ren", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["The temple's deep room has slept since before the town had a name. We sweep its steps and do not knock.", "Neve trains in the gym yard at dawn, in the snow, on purpose. The snow respects her."]},
       {"x": 19, "y": 13, "name": "ICE FISHER SOLVI", "art": "cast-solvi", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["Lake Insight's ice sings at night — expanding, settling, gossiping. The cave under it keeps the lake's old heart.", "SNOWFIR follow the drifts into town and apply for citizenship. Granted, mostly."]},
     ],
@@ -178313,7 +178417,12 @@ const MAPS9 = {
       {"x": 2, "y": 7, "text": "BRIGHTSHORE CITY — West: ROUTE 222 · North: ROUTE 223."}
     ],
     "npcs": [
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a2a", "dialogue": ["Brightshore City Mart — stocked for the road ahead."], "mart": {"stock": ["ultraball", "hyperpotion", "maxpotion", "fullheal", "revive", "escaperope"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a2a", "dialogue": ["Brightshore City Mart — stocked for the road ahead."], "mart": {"stock": ["ultraball", "hyperpotion", "maxpotion", "fullheal", "revive", "escaperope",
+            "tm39",
+            "tm40",
+            "tm41",
+            "tm42"
+          ]}},
       {"x": 11, "y": 7, "name": "PANEL TECH JUNIPER", "art": "cast-juniper-tech", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["Every road in Brightshore is a solar panel that permits feet. The city runs on sunlight and stubbornness.", "Rainer rebuilt the gym three times this year. Not broken — bored. There's a difference and it matters."]},
       {"x": 18, "y": 13, "name": "LIGHTHOUSE KEEPER BLY", "art": "cast-bly", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["North: Route 223, all water, to the Summit Road shore. I light the way; the way does the rest.", "The League cliff shows white over the water some mornings. Every trainer in town has aimed at it once."]},
       {"x": 7, "y": 10, "name": "SUN KID SOLA", "art": "cast-sola-sun", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#4a3a2a", "dialogue": ["I race the panel glints down the main street. The glints cheat — they move at light speed.", "POUCHBILL deliver the harbour mail. Tips are fish. I am not in the delivery business."]},
@@ -180107,7 +180216,12 @@ const MAPS9 = {
       {"x": 7, "y": 12, "text": "CLASHFIELD — The Battle Zone’s port town. The harbour lane runs south to the coast water, the hard road east, and every conversation here is at least partly a scouting report."},
     ],
     "npcs": [
-      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a2a", "dialogue": ["Clashfield Mart — stocked for the road ahead."], "mart": {"stock": ["ultraball", "hyperpotion", "maxpotion", "fullheal", "revive", "escaperope"]}},
+      {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#1a1a2a", "dialogue": ["Clashfield Mart — stocked for the road ahead."], "mart": {"stock": ["ultraball", "hyperpotion", "maxpotion", "fullheal", "revive", "escaperope",
+            "tm47",
+            "tm48",
+            "tm49",
+            "tm50"
+          ]}},
       {"x": 13, "y": 13, "name": "CAPT NORTHSTAR", "art": "cast-northstar", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["Rimefall, when you're ready. The northern run, ice permitting — and the ice usually permits me.", "You have the look of the island already. It does that fast."], "ferry": "snowpoint"},
       {"x": 8, "y": 7, "name": "ZONE REGISTRAR OKTAVIA", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#2a1a0a", "dialogue": ["Clashfield keeps the Zone's lists: who is training, who is resting, who is lying about both.", "Wildreach east, Palmside south around the water, Stark smoking over all of it. Welcome to the hard island."]},
     ],
@@ -182199,6 +182313,8 @@ const EVENTS = {
     { say: ['The fix is on that terminal. Big friendly button. Press it, and try not to enjoy this too much.'], who: 'ODO' },
     { say: ['...And — THERE. Two legs, ten fingers, one dignity, slightly used. Odo is back!'], who: 'ODO' },
     { say: ['You saved my career and my afternoon, in that order. Take this — I get invited to a floating trainer party every year and I never go. A spare ticket for the St. Anne, docked in Arcport.', 'Go. Mingle. Battle someone who owns a butler. You have earned it.'], who: 'ODO' },
+    { give: { items: { ssticket: 1 } } },
+    { toast: 'Received the S.S. Ticket!' },
     { flag: 'bill_helped' },
     { questDone: 'q_bill' },
     { toast: 'Odo is himself again!' },
@@ -186220,6 +186336,8 @@ const SINNOH_EVENTS = {
     { say: ['Honeyfield\'s meadow has done something the florists will talk about for a decade: overnight, in the wrong season, the Gracidea have opened — all of them, a whole field standing in pink-white bloom like the meadow is holding a celebration it forgot to announce.', 'The beekeepers say the flowers open like this only in gratitude, and only all at once. Gratitude for what, nobody can agree — until the bloom at the field\'s heart moves against the wind, and a small green shape with a flower on either ear lifts its head out of the blossom, considers you with total unafraid calm... and settles back down into the flowers, the way a guest settles into a house that is partly theirs.'], who: '' },
     { say: ['GRATHOG. The Gratitude Kin, in its own flower field, at its own celebration. It is not yours to disturb today, and it knows you know it. Some meetings are appointments. This one is a promise.'], who: '' },
     { panel: 'gracidea-grathog' },
+    { give: { items: { gracidea: 1 } } },
+    { toast: 'Received the Gracidea!' },
     { flag: 'gracidea_beat_done' },
     { flag: 'shaymin_glimpsed' },
     { flag: 'shaymin_unlocked' },
@@ -186953,7 +187071,7 @@ const QUESTS = {
       'Ask the 3 witnesses around Tidehaven City about the bell',
       'Confront the culprit at the cape, in the north of Tidehaven — talk, or battle',
     ],
-    reward: { items: { tm11: 1 } }, rewardText: 'TM11 (BubbleBeam)',
+    reward: { items: { tm11: 1, bikevoucher: 1 } }, rewardText: 'TM11 (BubbleBeam) + Bike Voucher',
     bondNpc: 'misty', bondDelta: 1,
     revelation: "The bell is older than the gym: it rang on the first bicycle ever ridden over Nugget Bridge, back when Tidehaven's gym was a bike shop with a pool out back. Marina still keeps the shop's old ledger.",
   },
@@ -207536,6 +207654,11 @@ Object.assign(OverworldScene.prototype, {
     // which dialogueStates cannot express — his branch lives in the
     // Frontier controller (name-keyed, SPACE RESEARCHER precedent).
     if (npc.name === 'SUTTER' && this.mapId === 'frontierhub') { talkFrontierScott(g, this); return true; }
+    // Skills-audit wave 6: the Signal bike shop honors the Bike
+    // Voucher (the Tidehaven tale's reward) — see runBikeShopNpc.
+    // Declines without a voucher (or once the bicycle is owned), so
+    // Ryo's tale/plain talk proceeds untouched.
+    if (npc.name === 'BIKE HAND RYO' && this.mapId === 'goldenrod') { if (this.runBikeShopNpc(npc)) return true; }
     if (npc.slots) { sayLines(() => this.openSlots()); return true; }
     if (npc.prize) {
       sayLines(() => {
@@ -210072,6 +210195,24 @@ Object.assign(OverworldScene.prototype, {
     });
   },
 
+  // ---------- Bike shop voucher exchange (wave 6) ----------
+  // BIKE HAND RYO (Signal's bike shop) honors the Bike Voucher: the
+  // voucher is the Tidehaven tale's reward, the bicycle its prize —
+  // one voucher, consumed, one bicycle. Returns true when the
+  // exchange fired; false lets sysNpc fall through to Ryo's
+  // ordinary talk (no voucher carried, or bicycle already owned).
+  runBikeShopNpc(npc) {
+    const g = this.game, st = g.state;
+    if (!(st.bag.bikevoucher > 0) || (st.bag.bicycle > 0)) return false;
+    g.ui.say(['A Bike Voucher — from the old Tidehaven shop ledger, no less. Marina\'s handwriting. Honored anywhere the trade still breathes, and it breathes here.', 'One voucher, one bicycle. She\'s yours, trainer. Mind the bridge traffic.'], () => {
+      st.bag.bikevoucher -= 1;
+      st.bag.bicycle = (st.bag.bicycle || 0) + 1;
+      g.audio.playSfx('dex-register');
+      g.ui.toast('Received the Bicycle!');
+    }, npc.name);
+    return true;
+  },
+
   // ---------- Game Corner slots ----------
   openSlots() {
     const g = this.game;
@@ -210084,6 +210225,12 @@ Object.assign(OverworldScene.prototype, {
       if (v === 'buy') {
         g.state.player.money -= 1000;
         g.state.bag.coin = (g.state.bag.coin || 0) + 50;
+        // Wave 6: the first coin purchase hands over the Coin Case —
+        // the case's legitimate mint (it is the purchase's own kit).
+        if (!(g.state.bag.coincase > 0)) {
+          g.state.bag.coincase = 1;
+          g.ui.toast('Received the Coin Case!');
+        }
         this.openSlots();
         return;
       }
@@ -213854,6 +214001,6 @@ if (typeof Game !== 'undefined') Object.assign(Game.prototype, {
 });
 
 </script>
-<!-- contentHash:89c1b3e384147ebfb7d13760ff18f2191ab7c967da60b03ddc09191cb6513601 -->
+<!-- contentHash:14369970c07042590d6523b5a74281a7c9db67c996c932e25cc634cd1f14c004 -->
 </body>
 </html>
