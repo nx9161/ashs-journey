@@ -32,6 +32,7 @@ const GROUPS = {
     T('battle-ai-checks.mjs'),
     T('branding-checks.mjs'),
     T('char-design-checks.mjs'), T('cheat-shop-checks.mjs'),
+    T('item-wiring-checks.mjs'),
     T('cutscene-panel-checks.mjs'),
     T('design-depth-checks.mjs'), T('dungeon-encounters-checks.mjs'),
     T('grass-encounters-checks.mjs'),
