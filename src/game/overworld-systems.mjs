@@ -1692,6 +1692,11 @@ Object.assign(OverworldScene.prototype, {
     // which dialogueStates cannot express — his branch lives in the
     // Frontier controller (name-keyed, SPACE RESEARCHER precedent).
     if (npc.name === 'SUTTER' && this.mapId === 'frontierhub') { talkFrontierScott(g, this); return true; }
+    // Skills-audit wave 6: the Signal bike shop honors the Bike
+    // Voucher (the Tidehaven tale's reward) — see runBikeShopNpc.
+    // Declines without a voucher (or once the bicycle is owned), so
+    // Ryo's tale/plain talk proceeds untouched.
+    if (npc.name === 'BIKE HAND RYO' && this.mapId === 'goldenrod') { if (this.runBikeShopNpc(npc)) return true; }
     if (npc.slots) { sayLines(() => this.openSlots()); return true; }
     if (npc.prize) {
       sayLines(() => {
@@ -4228,6 +4233,24 @@ Object.assign(OverworldScene.prototype, {
     });
   },
 
+  // ---------- Bike shop voucher exchange (wave 6) ----------
+  // BIKE HAND RYO (Signal's bike shop) honors the Bike Voucher: the
+  // voucher is the Tidehaven tale's reward, the bicycle its prize —
+  // one voucher, consumed, one bicycle. Returns true when the
+  // exchange fired; false lets sysNpc fall through to Ryo's
+  // ordinary talk (no voucher carried, or bicycle already owned).
+  runBikeShopNpc(npc) {
+    const g = this.game, st = g.state;
+    if (!(st.bag.bikevoucher > 0) || (st.bag.bicycle > 0)) return false;
+    g.ui.say(['A Bike Voucher — from the old Tidehaven shop ledger, no less. Marina\'s handwriting. Honored anywhere the trade still breathes, and it breathes here.', 'One voucher, one bicycle. She\'s yours, trainer. Mind the bridge traffic.'], () => {
+      st.bag.bikevoucher -= 1;
+      st.bag.bicycle = (st.bag.bicycle || 0) + 1;
+      g.audio.playSfx('dex-register');
+      g.ui.toast('Received the Bicycle!');
+    }, npc.name);
+    return true;
+  },
+
   // ---------- Game Corner slots ----------
   openSlots() {
     const g = this.game;
@@ -4240,6 +4263,12 @@ Object.assign(OverworldScene.prototype, {
       if (v === 'buy') {
         g.state.player.money -= 1000;
         g.state.bag.coin = (g.state.bag.coin || 0) + 50;
+        // Wave 6: the first coin purchase hands over the Coin Case —
+        // the case's legitimate mint (it is the purchase's own kit).
+        if (!(g.state.bag.coincase > 0)) {
+          g.state.bag.coincase = 1;
+          g.ui.toast('Received the Coin Case!');
+        }
         this.openSlots();
         return;
       }

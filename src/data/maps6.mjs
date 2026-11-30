@@ -196,7 +196,9 @@ export const MAPS6 = {
             "potion",
             "superpotion",
             "antidote",
-            "awakening"
+            "awakening",
+            "burnheal",
+            "iceheal"
           ]
         }
       },
@@ -506,6 +508,7 @@ export const MAPS6 = {
         "shirt": "#3a6ac0",
         "pants": "#2a3a4a",
         "hair": "#1a1a1a",
+        "give": { "flag": "gift_oldrod", "items": { "oldrod": 1 }, "text": "Old Rod" },
         "dialogue": [
           "The pond's stocked by the city, but the big ones are nobody's fools.",
           "Flowers on the water, flowers on the wind. Blossom earns its name."
@@ -558,7 +561,9 @@ export const MAPS6 = {
             "potion",
             "superpotion",
             "antidote",
-            "awakening"
+            "awakening",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -908,7 +913,9 @@ export const MAPS6 = {
             "potion",
             "superpotion",
             "antidote",
-            "awakening"
+            "awakening",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -1270,7 +1277,9 @@ export const MAPS6 = {
             "hyperpotion",
             "antidote",
             "parlyzheal",
-            "revive"
+            "revive",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -2045,7 +2054,9 @@ export const MAPS6 = {
             "hyperpotion",
             "antidote",
             "parlyzheal",
-            "revive"
+            "revive",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -4874,6 +4885,7 @@ export const MAPS6 = {
         "shirt": "#3a6ac0",
         "pants": "#2a3a4a",
         "hair": "#1a1a1a",
+        "give": { "flag": "gift_itemfinder", "items": { "itemfinder": 1 }, "text": "Itemfinder" },
         "dialogue": [
           "The lab tracks every registered egg in western Yamato. Every one.",
           "Professor Linden names his notebooks by year and by weather. It works for him."
@@ -7315,7 +7327,9 @@ export const MAPS6 = {
             "hyperpotion",
             "antidote",
             "parlyzheal",
-            "revive"
+            "revive",
+            "burnheal",
+            "iceheal"
           ]
         }
       }
@@ -7713,7 +7727,11 @@ export const MAPS6 = {
             "hyperpotion",
             "fullheal",
             "revive",
-            "superpotion"
+            "superpotion",
+            "tm20",
+            "tm21",
+            "tm22",
+            "tm23"
           ]
         }
       }
@@ -8035,7 +8053,11 @@ export const MAPS6 = {
             "hyperpotion",
             "fullheal",
             "revive",
-            "superpotion"
+            "superpotion",
+            "tm24",
+            "tm25",
+            "tm26",
+            "tm27"
           ]
         }
       }
@@ -9852,6 +9874,7 @@ export const MAPS6 = {
         "shirt": "#3a6ac0",
         "pants": "#2a3a4a",
         "hair": "#1a1a1a",
+        "give": { "flag": "gift_goodrod", "items": { "goodrod": 1 }, "text": "Good Rod" },
         "dialogue": [
           "Forty years I've fished this lake. This season the WRATHWYRM run shallow and angry, and the shallows run red.",
           "Something under that water is hurting, trainer. Fish can tell. So can old men."

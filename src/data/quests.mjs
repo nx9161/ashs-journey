@@ -64,7 +64,7 @@ export const QUESTS = {
       'Ask the 3 witnesses around Tidehaven City about the bell',
       'Confront the culprit at the cape, in the north of Tidehaven — talk, or battle',
     ],
-    reward: { items: { tm11: 1 } }, rewardText: 'TM11 (BubbleBeam)',
+    reward: { items: { tm11: 1, bikevoucher: 1 } }, rewardText: 'TM11 (BubbleBeam) + Bike Voucher',
     bondNpc: 'misty', bondDelta: 1,
     revelation: "The bell is older than the gym: it rang on the first bicycle ever ridden over Nugget Bridge, back when Tidehaven's gym was a bike shop with a pool out back. Marina still keeps the shop's old ledger.",
   },

@@ -469,6 +469,9 @@ const dataSha = (m) => sha(JSON.stringify({ warps: m.warps, start: m.start, npcs
 // cast-fern-aide), rowan-lab (PROF. SORREL'S AIDE -> cast-sorrel-aide).
 // Design fields only (art kind), proven per-post by char-design C5;
 // grids, templates, post cells, encounters and reach values stand.
+// Skills-audit wave 6 re-pin (disclosed): elm-lab data pin moved —
+// AIDE LIN gained the npc.give Itemfinder gift (item wiring U3);
+// npcs field only, grid/pos/reach stand.
 const PINS = {
  "birch-lab": {
   "grid": "914e613ee828ca3384634352688465e767af5f770271d07a624e70647241ef1d",
@@ -489,7 +492,7 @@ const PINS = {
  },
  "elm-lab": {
   "grid": "b139fdde0a9ffcdd666ae962fd686139e1d6b973a92bd73a02359abb2dac4c78",
-  "data": "2308f685a22be83d38c3137c95b42729d56abce9adc4e87949d83ab863381b2b",
+  "data": "9faa2e61eb6599deae08c913ce10d17721197a6a9c087c4ee0e6012e1225c4ae",
   "reach": 153,
   "pos": {
    "door": [

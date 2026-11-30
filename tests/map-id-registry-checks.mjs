@@ -188,7 +188,10 @@ const BASELINE = {
   // MAPS6 spreads maps5 (+CAPT EASTBOUND) and wins the fold. The earlier
   // copies are load-bearing layers, not dead duplicates; do not delete
   // them without materializing the chain first.
-  "vermilion": ['D', 'maps2.mjs:022cc4b9', 'maps4.mjs:3330a8df', 'maps5.mjs:0930c14b', 'maps6.mjs:acf3c7e1'],
+  // Wave 6 re-pin (disclosed): all four fingerprints moved together —
+  // the Arcport clerk's stock gained burnheal/iceheal in maps2 and
+  // the spread chain carries it through maps4/5/6 (item wiring U3).
+  "vermilion": ['D', 'maps2.mjs:c1f87151', 'maps4.mjs:e6ef7467', 'maps5.mjs:d07ea3a3', 'maps6.mjs:f44ab4d9'],
 };
 
 const dupNow = new Map([...byId.entries()].filter(([, v]) => v.length > 1));
