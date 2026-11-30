@@ -703,6 +703,228 @@ function arenaShade(hex, f) {
 // opts.smart enables the leader line-picking; opts.openerSetup
 // enables the turn-1 self-buff opener. A non-smart actor picks
 // near-randomly, exactly as ordinary trainer foes always have.
+//
+// Wave 5 (skills-audit uplift U2): the smart branch is now a real
+// utility scorer (aiScoreMove below) instead of the old one-factor
+// effectiveness × (0.5 + rng) ranking that skipped status moves
+// entirely. Considerations are normalized 0..1 and combined
+// additively (compensation), per the utility-AI pattern: expected
+// damage as a fraction of the target's remaining HP with a lethal
+// bonus, status / setup / debuff / heal value gated on the state
+// that makes them worth a turn, and self-preservation at low HP.
+// Scoring is DETERMINISTIC — a pure function of mon / target / move /
+// stages that consumes no RNG — and the only randomness left is an
+// epsilon-greedy override on top: 10% for the 'smart' tier, 5% for
+// the sharper 'opener' tier (the authored opener-setup class), down
+// from the old flat 25% because a scorer that weighs real factors
+// loses more per random pick; the small remainder keeps leaders
+// from being perfectly predictable. The standard (non-smart) band
+// is unchanged: wild Kin and ordinary trainers stay near-random,
+// and difficulty still resolves through effectiveAiFor (Story
+// flattens everyone to standard; Challenge promotes leaders).
+// There is no AI switching in this path — foe switches happen only
+// on faint (sendNext) — so the scorer ranks moves only; voluntary
+// switch-scoring is a recorded follow-up, not built here.
+const AI_EPSILON = { smart: 0.10, opener: 0.05 };
+const AI_RAND_MEAN = 236 / 255; // mean of the Gen-1 (217..255)/255 damage roll
+const AI_STATUS_VALUE = { sleep: 0.95, freeze: 0.9, paralysis: 0.7, badlyPoisoned: 0.6, burn: 0.55, poison: 0.5, confusion: 0.5 };
+const AI_STAGE_WEIGHT = { atk: 1.0, spa: 1.0, spe: 0.55, def: 0.4, spd: 0.4, acc: 0.35, eva: 0.3 };
+const AI_STAGE_KEYS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
+
+function aiClamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+function aiStage(stages, k) { return stages && stages[k] ? stages[k] : 0; }
+function aiTypesOf(mon) {
+  return mon.tempTypes || (mon.transformed ? mon.transformed.types : SPECIES[mon.speciesId].types);
+}
+// Share of a mon's damaging moves per category (0.5/0.5 when it has
+// none) — grounds stat-stage relevance: an Attack drop only matters
+// against a physical attacker, a Defense drop only under physical fire.
+function aiMoveMix(mon) {
+  let phys = 0, spec = 0;
+  for (const slot of mon.moves) {
+    const mv = MOVES[slot.id];
+    if (!mv || mv.cat === 'status') continue;
+    if (mv.cat === 'physical') phys++; else spec++;
+  }
+  const n = phys + spec;
+  return n ? { phys: phys / n, spec: spec / n } : { phys: 0.5, spec: 0.5 };
+}
+// Mirrors execMove's accuracy hook (acc × acc/evasion stage ladder).
+function aiAccProb(mv, selfStages, foeStages) {
+  if (mv.neverMiss) return 1;
+  const d = Math.max(-6, Math.min(6, aiStage(selfStages, 'acc') - aiStage(foeStages, 'eva')));
+  const p = ((mv.acc === undefined || mv.acc === null ? 100 : mv.acc) / 100) * accStageMultiplier(d);
+  return Math.min(1, p);
+}
+// Expected damage of a damaging move BEFORE accuracy (the caller folds
+// accuracy in), mirroring execMove's formula path: stage-adjusted
+// stats, STAB, the shared calcDamage, Gen-1 crit expectation. Ground
+// and Keepsake factors are deliberately NOT modelled — they shift a
+// side's whole move pool near-uniformly, and the scorer ranks, it
+// does not predict. Returns 0 when no grounded expectation exists
+// (immunity, Dream Eater on a waking target, Counter/Bide — the
+// caller gives those conditional mechanics flat priors instead).
+function aiExpectedDamage(mon, target, mv, selfStages, foeStages) {
+  const efx = mv.effect || {};
+  if (mv.ohko || efx.ohko) return target.hp;
+  if (efx.fixed) return efx.fixed;
+  if (efx.fixedLevel || mv.fixedLevel) return mon.level;
+  if (efx.psywave) return mon.level; // mean of the 0.5x..1.5x level roll
+  if (efx.counter || efx.bide) return 0;
+  if (efx.requiresSleep && target.status !== 'sleep') return 0;
+  const eff = effectiveness(mv.type, aiTypesOf(target));
+  if (eff === 0 || !mv.power) return 0;
+  const phys = mv.cat === 'physical';
+  const atkKey = phys ? 'atk' : 'spa', defKey = phys ? 'def' : 'spd';
+  const atkRaw = phys ? mon.stats.atk : mon.stats.spa;
+  const defRaw = phys ? target.stats.def : target.stats.spd;
+  const atkStat = Math.floor(atkRaw * stageMultiplier(aiStage(selfStages, atkKey)));
+  const defStat = Math.floor(defRaw * stageMultiplier(aiStage(foeStages, defKey)));
+  const stab = aiTypesOf(mon).includes(mv.type);
+  let dmg = calcDamage(mon.level, mv.power, atkStat, defStat,
+    { stab, effectiveness: eff, random: AI_RAND_MEAN, burn: mon.status === 'burn', physical: phys });
+  // Gen-1 crit expectation: crits ignore stages on both sides and
+  // double the level inside the formula (calcDamage's crit path).
+  const baseSpe = mon.transformed ? mon.transformed.baseSpe : SPECIES[mon.speciesId].base.spe;
+  const pc = critChance(baseSpe, { highCrit: !!mv.highcrit, focus: !!mon.focused });
+  if (pc > 0) {
+    const critDmg = calcDamage(mon.level, mv.power, atkRaw, defRaw,
+      { stab, effectiveness: eff, crit: true, random: AI_RAND_MEAN, burn: mon.status === 'burn', physical: phys });
+    dmg = dmg * (1 - pc) + critDmg * pc;
+  }
+  if (efx.hits) dmg *= (efx.hits[0] + efx.hits[1]) / 2;
+  if (phys && target.reflectT > 0) dmg *= 0.5;   // Reflect
+  if (!phys && target.lightT > 0) dmg *= 0.5;    // Light Screen
+  if (target.subHp > 0) dmg *= 0.6;              // the substitute eats the hit
+  return dmg;
+}
+// Value of one stat-stage change (0..~1): magnitude against remaining
+// headroom, weighted by the stat's relevance to the affected side's
+// move mix. Shared by self-buffs, foe debuffs and chance riders.
+function aiStageValue(stat, delta, curStage, selfMix, foeMix, isSelf) {
+  if (!delta) return 0;
+  const head = delta > 0 ? 6 - curStage : curStage + 6;
+  const mag = Math.min(Math.abs(delta), Math.max(0, head));
+  if (!mag) return 0;
+  let rel = AI_STAGE_WEIGHT[stat] || 0.3;
+  if (stat === 'atk') rel *= (isSelf ? selfMix : foeMix).phys;
+  else if (stat === 'spa') rel *= (isSelf ? selfMix : foeMix).spec;
+  else if (stat === 'def') rel *= (isSelf ? foeMix : selfMix).phys;
+  else if (stat === 'spd') rel *= (isSelf ? foeMix : selfMix).spec;
+  return mag * rel;
+}
+// Base value of inflicting a condition on THIS target — 0 when the
+// engine would refuse it (a second major status; confusion is tracked
+// separately on mon.confused, exactly as applyStatusMove does).
+function aiStatusValue(status, target) {
+  if (!status) return 0;
+  if (status === 'confusion') return target.confused ? 0 : AI_STATUS_VALUE.confusion;
+  if (target.status) return 0;
+  return AI_STATUS_VALUE[status] || 0.4;
+}
+
+// The utility scorer: one move's value in context, ~0..1.3 (an
+// expected KO scores 1.0 + 0.30 lethal bonus so it outranks every
+// non-damage line, which caps at 0.92). Pure and deterministic.
+export function aiScoreMove(mon, target, mv, selfStages, foeStages) {
+  if (!mv) return -1;
+  const efx = mv.effect || {};
+  const userHpFrac = mon.maxHp ? mon.hp / mon.maxHp : 1;
+  const targetHpFrac = target.maxHp ? target.hp / target.maxHp : 1;
+  const selfMix = aiMoveMix(mon), foeMix = aiMoveMix(target);
+  const p = aiAccProb(mv, selfStages, foeStages);
+
+  if (mv.cat !== 'status') {
+    // ---- damaging move ----
+    if (efx.counter) return foeMix.phys > 0 ? 0.22 : 0.04; // pays only into physical fire
+    if (efx.bide) return 0.15;                              // stores whatever comes; flat prior
+    if (mv.ohko || efx.ohko) {
+      // The engine's OHKO gate is level-based, not the move's acc.
+      const pOhko = Math.max(0, Math.min(255, mon.level - target.level + 30)) / 256;
+      return aiClamp01(pOhko * 1.05);
+    }
+    const raw = aiExpectedDamage(mon, target, mv, selfStages, foeStages);
+    if (raw <= 0) return 0;
+    const expDmg = raw * p;
+    let s = aiClamp01(expDmg / Math.max(1, target.hp));
+    if (expDmg >= target.hp) s += 0.30;      // expected KO outranks every non-damage line
+    else if (raw >= target.hp) s += 0.12;    // possible KO, accuracy-gated
+    if (mv.charge) s *= 0.55;                // two-turn move: half value per turn
+    const stay = 0.45 + 0.55 * targetHpFrac; // riders fade as the target fades
+    if (efx.status && efx.chance) {
+      s += (efx.chance / 100) * aiStatusValue(efx.status, target) * 0.35 * stay;
+    } else if (efx.statusAny && efx.chance) {
+      let bestStatus = 0;
+      for (const st of efx.statusAny) bestStatus = Math.max(bestStatus, aiStatusValue(st, target));
+      s += (efx.chance / 100) * bestStatus * 0.35 * stay;
+    }
+    if (efx.stageChance) {
+      let rv = 0;
+      for (const k of AI_STAGE_KEYS) if (efx[k]) rv += aiStageValue(k, efx[k], aiStage(foeStages, k), selfMix, foeMix, false);
+      s += (efx.stageChance / 100) * aiClamp01(rv / 2) * 0.35;
+    }
+    if (efx.drain) s += Math.min(0.15, efx.drain * expDmg / Math.max(1, mon.maxHp) * 0.35) * (0.2 + 0.8 * (1 - userHpFrac));
+    if (efx.flinch) {
+      const userSpe = mon.stats.spe * stageMultiplier(aiStage(selfStages, 'spe'));
+      const foeSpe = target.stats.spe * stageMultiplier(aiStage(foeStages, 'spe'));
+      s += (efx.flinch / 100) * 0.12 * (userSpe >= foeSpe ? 1 : 0.25);
+    }
+    if (efx.recoil) s -= (efx.recoil * expDmg / Math.max(1, mon.maxHp)) * 0.6;
+    if (mv.priority > 0) s += expDmg >= target.hp ? 0.10 : (userHpFrac < 0.35 ? 0.07 : 0.01);
+    if (efx.selfFaint) s *= userHpFrac < 0.25 ? 0.8 : 0.55; // Explosion: a desperation line, not an opener
+    return s;
+  }
+
+  // ---- status move ----
+  let s = 0;
+  if (efx.heal) {
+    const missing = 1 - userHpFrac;
+    s = missing <= 0.02 ? 0 : 0.95 * aiClamp01(missing * 1.4); // the engine fails it at full HP
+  } else if (efx.rest) {
+    const missing = 1 - userHpFrac;
+    s = missing <= 0.02 ? 0 : 0.72 * aiClamp01(missing * 1.3); // full heal, priced with two slept turns
+  } else if (efx.seed) {
+    s = target.seeded ? 0 : 0.55 * (0.4 + 0.6 * targetHpFrac) * p;
+  } else if (efx.substitute) {
+    s = mon.subHp > 0 ? 0 : (userHpFrac < 0.35 ? 0.05 : 0.45); // the engine refuses it at low HP
+  } else if (efx.screen) {
+    const up = efx.screen === 'physical' ? mon.reflectT > 0 : mon.lightT > 0;
+    s = up ? 0.02 : 0.30 + 0.25 * (efx.screen === 'physical' ? foeMix.phys : foeMix.spec);
+  } else if (efx.mist) {
+    s = mon.mistT > 0 ? 0 : 0.22;
+  } else if (efx.focus) {
+    s = mon.focused ? 0 : 0.30;
+  } else if (efx.haze) {
+    let swing = 0;
+    for (const k of AI_STAGE_KEYS) swing += aiStage(foeStages, k) - aiStage(selfStages, k);
+    s = aiClamp01(swing / 5) * 0.7;
+  } else if (efx.disable) {
+    s = (target.lastMoveIdx !== undefined && target.lastMoveIdx !== null && !(target.disableT > 0)) ? 0.30 * p : 0.03;
+  } else if (efx.metronome) {
+    s = 0.30; // becomes a random move — a mid prior, never a plan
+  } else if (efx.transform) {
+    s = 0.25;
+  } else {
+    // Stage changes and/or status infliction (incl. the foeStage shape).
+    let stageRaw = 0;
+    const drops = efx.target === 'foe';
+    for (const k of AI_STAGE_KEYS) {
+      if (efx[k]) stageRaw += aiStageValue(k, efx[k], aiStage(drops ? foeStages : selfStages, k), selfMix, foeMix, !drops);
+    }
+    if (efx.foeStage) stageRaw += aiStageValue(efx.foeStage.stat, efx.foeStage.delta, aiStage(foeStages, efx.foeStage.stat), selfMix, foeMix, false);
+    if (stageRaw) {
+      // Buffs pay off over future turns (fade as the user fades);
+      // debuffs are wasted on a target about to fall.
+      s += aiClamp01(stageRaw / 2) * (drops ? (0.3 + 0.7 * targetHpFrac) * p : (0.35 + 0.65 * userHpFrac));
+    }
+    if (efx.status) {
+      s += aiStatusValue(efx.status, target) * p * (0.45 + 0.55 * targetHpFrac) * (0.55 + 0.45 * userHpFrac);
+    }
+    if (!stageRaw && !efx.status) s = 0.02; // Splash / Teleport / Conversion / Mimic: no grounded value
+  }
+  return s * 0.92; // non-damage lines cap below an expected KO
+}
+
 export function aiActionFor(g, mon, target, opts) {
   const usable = mon.moves.map((m, i) => i).filter((i) => mon.moves[i].pp > 0
     && !(mon.disableT > 0 && mon.disabledMove === i));
@@ -717,16 +939,15 @@ export function aiActionFor(g, mon, target, opts) {
   if (!opts || !opts.smart) {
     return { type: 'move', idx: usable[Math.floor(g.rng.battle() * usable.length)] };
   }
-  const targetTypes = SPECIES[target.speciesId].types;
-  let best = usable[0], bestScore = -1;
+  const selfStages = (opts && opts.selfStages) || null;
+  const foeStages = (opts && opts.foeStages) || null;
+  let best = usable[0], bestScore = -Infinity;
   for (const i of usable) {
-    const mv = MOVES[mon.moves[i].id];
-    if (mv.cat === 'status') continue;
-    const e = effectiveness(mv.type, targetTypes);
-    const score = e * (0.5 + g.rng.battle());
+    const score = aiScoreMove(mon, target, MOVES[mon.moves[i].id], selfStages, foeStages);
     if (score > bestScore) { bestScore = score; best = i; }
   }
-  if (g.rng.battle() < 0.25) best = usable[Math.floor(g.rng.battle() * usable.length)];
+  const eps = opts.tier === 'opener' ? AI_EPSILON.opener : AI_EPSILON.smart;
+  if (g.rng.battle() < eps) best = usable[Math.floor(g.rng.battle() * usable.length)];
   return { type: 'move', idx: best };
 }
 
@@ -1588,13 +1809,19 @@ export class BattleScene {
 
   chooseFoeAction() {
     // F2: the decision itself lives in aiActionFor (above) so the
-    // Palace's autoAlly runs the identical code. Behaviour is
-    // unchanged: the GD leader opener fires on turn 1 for
-    // 'opener-setup' classes; smart classes line-pick; everyone
-    // else picks near-randomly (ADR-018/ADR-025).
+    // Palace's autoAlly runs the identical code. The GD leader
+    // opener fires on turn 1 for 'opener-setup' classes; smart
+    // classes pick by the wave-5 utility scorer; everyone else
+    // picks near-randomly (ADR-018/ADR-025). Wave 5: the scorer
+    // also gets its tier (the difficulty-resolved class — the
+    // authored opener class is the sharpest band) and the live
+    // stage state, foe stages as selfStages from its seat.
     return aiActionFor(this.game, this.foe, this.ally, {
       smart: !!(this.trainer && (this.foeAi === 'smart' || this.foeAi === 'opener-setup')),
       openerSetup: !!(this.trainer && this.foeAi === 'opener-setup' && this.turn === 1),
+      tier: this.foeAi === 'opener-setup' ? 'opener' : 'smart',
+      selfStages: this.foeStages,
+      foeStages: this.allyStages,
     });
   }
 
