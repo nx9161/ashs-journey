@@ -6,13 +6,13 @@ export const TILE_CHARS = {
   '#': 'tree', '.': 'path', ',': 'grass', '~': 'water',
   // Premium+ W0 (TX-1 prerequisite): '_' = grassground — grass texture.
   // Walkable ground; W5 re-dresses path cells with it. Encounter law
-  // (skills-audit fix wave 2, 2026-11-29): grassground is a member of
-  // TALL_GRASS_KINDS, so on a map that carries a land encounter table
-  // it rolls encounters exactly like ',' grass; on a map with no land
-  // table it stays inert. Dressing a cell grassground on a
-  // table-carrying map therefore DOES create encounter ground — the
-  // census gate (audit-encounter-tables) keeps table and terrain in
-  // step.
+  // (restored by skills-audit fix wave 3, 2026-11-29): grassground is
+  // ground texture, NO encounters — the encounter branches never test
+  // for it globally. Wave 2 briefly made it a global TALL_GRASS_KINDS
+  // member and ignited 11 maps whose paths are dressed in it; the
+  // single exception is per-map: a map whose meadow genuinely is
+  // grassground (Lake of Rage) opts in via encounters.grassKinds,
+  // consumed through isTallGrassKind — see TALL_GRASS_KINDS below.
   '_': 'grassground',
   'H': 'house', 'D': 'door', 'S': 'sign', 'G': 'gymwall',
   'E': 'gymdoor', 'C': 'centerdoor', 'F': 'flower', 'R': 'rock',
@@ -5304,19 +5304,38 @@ export const ALL_FLOOR_KINDS = new Set([
   WD_KIND_DEFS,
 ].flatMap((defs) => defs.filter(([, c]) => c === 'floor').map(([k]) => k)));
 
-// TALL_GRASS_KINDS (skills-audit fix wave 2, 2026-11-29): the tile
-// kinds the overworld's tall-grass encounter branch triggers on,
-// matched by KIND (TILE_CHARS) like the dungeon branch matches
-// ALL_FLOOR_KINDS — 'grass' is the legacy ',' patch, 'grassground'
-// is the '_' meadow ground the later regions dress their wild
-// fields in. The branch is double-gated by the map carrying a land
-// table, so kind-matching alone ignites nothing: a map with no
-// table (towns, frontierhub) stays quiet on this ground, and a map
-// whose table was dead only because its grass is grassground (Lake
-// of Rage, authored with '_' from its first commit) rolls again.
-// The engine (overworld.mjs base branch, overworld-systems.mjs
-// safari branch) and scripts/audit-encounter-tables.mjs both
-// consume THIS set. tropgrass ('ẟ') is deliberately NOT a member:
+// TALL_GRASS_KINDS: the tile kinds the overworld's tall-grass
+// encounter branches trigger on GLOBALLY, matched by KIND
+// (TILE_CHARS) like the dungeon branch matches ALL_FLOOR_KINDS —
+// 'grass' is the legacy ',' patch kind, and it is the ONLY global
+// member. History: wave 2 (2026-11-29) added 'grassground' here
+// to light Lake of Rage's meadow, but grassground is the ground/
+// path texture on 11 other table-carrying maps and their trigger
+// share of walkable ground exploded (fault hunt round 2, M1).
+// Wave 3 took it back out: grassground triggers ONLY where a map
+// opts in per-map via encounters.grassKinds (isTallGrassKind
+// below; the census gate enumerates the opt-ins — today exactly
+// Lake of Rage). The branches stay double-gated by the map
+// carrying a land table, so kind-matching alone ignites nothing:
+// a map with no table (towns, frontierhub) stays quiet on this
+// ground. The engine (overworld.mjs base branch,
+// overworld-systems.mjs safari branch) and
+// scripts/audit-encounter-tables.mjs all consume this set through
+// isTallGrassKind. tropgrass ('ẟ') is deliberately NOT a member:
 // its encounter intent is unverified (the census prints it as a
 // disclosure, never a trigger).
-export const TALL_GRASS_KINDS = new Set(['grass', 'grassground']);
+export const TALL_GRASS_KINDS = new Set(['grass']);
+
+// isTallGrassKind (skills-audit fix wave 3, 2026-11-29): the one
+// predicate both grass encounter branches (overworld.mjs base,
+// overworld-systems.mjs safari) and the census gate consume —
+// a tile kind triggers the land table if it is in the global
+// TALL_GRASS_KINDS base set OR in the stepping map's own
+// encounters.grassKinds opt-in. The opt-in is per-map data, so a
+// kind that is encounter terrain on one map (Lake of Rage's
+// grassground meadow) stays inert ground on every other map.
+export function isTallGrassKind(kind, enc) {
+  if (TALL_GRASS_KINDS.has(kind)) return true;
+  const opt = enc && enc.grassKinds;
+  return Array.isArray(opt) && opt.includes(kind);
+}
