@@ -179,9 +179,10 @@ export const MAP_LIST = Object.keys(MAPS);
 // coordinate-keyed in each map's warps[] list.
 export const WALKABLE = new Set(['.', ',', 'D', 'E', 'C', 'F', 'J', 'K', '1', '2', 'V', 'Y', '4', '5', '7', '8', '9',
   // Premium+ W0: '_' grassground is walkable ground (grass texture).
-  // Encounter law (skills-audit fix wave 2): grassground is a
-  // TALL_GRASS_KINDS member — it rolls encounters on maps carrying a
-  // land table and stays inert on maps without one.
+  // Encounter law (skills-audit fix wave 3): grassground is NOT a
+  // global TALL_GRASS_KINDS member — it is inert ground texture
+  // everywhere except a map that opts in via encounters.grassKinds
+  // (today only lake-of-rage, whose meadow is authored in it).
   '_',
   // Wave 5b: the single-tile house doors (s house, w wood, y brick)
   // become step-warp thresholds now that the houses are enterable.

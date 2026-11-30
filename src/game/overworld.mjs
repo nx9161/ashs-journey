@@ -7,7 +7,7 @@ import { npcArtKind, NPC_ROAMING_KINDS, hashTile, phaseOfHour, PHASE_TINTS } fro
 import { SPECIES, DEX_TOTAL } from '../data/species.mjs';
 import { dexHorizonFor } from '../data/arcs.mjs';
 import { TILE } from '../engine/render.mjs';
-import { TILE_CHARS, TALL_GRASS_KINDS } from '../engine/tiles.mjs';
+import { TILE_CHARS, isTallGrassKind } from '../engine/tiles.mjs';
 import { roll, intIn, pickWeighted } from '../engine/rng.mjs';
 import { makeMon, dexRegister, displayName, dexCaughtCount } from './state.mjs';
 import { resolveStartPos, startTileAt, isWaterTile, isFootStandable, isFootTrapped, footNeighbours, resolveFootPos } from './start-pos.mjs';
@@ -975,15 +975,20 @@ export class OverworldScene {
     // UI v2.2 defect 4 guard: no living ally -> no encounter, ever (a battle
     // with no active mon soft-locks; the intro grant makes this unreachable
     // in a converged state, this keeps legacy/edge states safe).
-    // Skills-audit wave 2: tall grass is matched by tile KIND via
-    // TALL_GRASS_KINDS (tiles.mjs) — ',' grass and '_' grassground are
-    // the same encounter terrain. The raw-glyph test is what left Lake
-    // of Rage's authored table dead: its meadow was authored in
-    // grassground from its first commit. The map's table (checked
-    // here, and again in startEncounter) is the second gate: a map
-    // with no land table stays quiet on this ground.
+    // Tall grass is matched by tile KIND via isTallGrassKind
+    // (tiles.mjs): the global TALL_GRASS_KINDS base set (the ','
+    // patch kind) plus THIS map's own encounters.grassKinds
+    // opt-in. The raw-glyph test is what left Lake of Rage's
+    // authored table dead (its meadow was authored in grassground
+    // from its first commit); wave 2's global grassground
+    // membership lit it but also ignited 11 maps that dress their
+    // paths in the same kind, so wave 3 keeps Lake of Rage live
+    // through its per-map opt-in and grassground stays inert
+    // ground everywhere else. The map's table (checked here, and
+    // again in startEncounter) is the second gate: a map with no
+    // land table stays quiet on this ground.
     const t = this.tileAt(x, y);
-    if (TALL_GRASS_KINDS.has(TILE_CHARS[t]) && this.map.encounters && !g.state.story.flags.noEncounters
+    if (isTallGrassKind(TILE_CHARS[t], this.map.encounters) && this.map.encounters && !g.state.story.flags.noEncounters
       && g.state.party.some((m) => m && m.hp > 0)) {
       // GD balance: the FIRST grass step on Route 1 is a scripted tutorial
       // encounter (Lv 3 SCURRAT), not a random roll — the <3min first-catch

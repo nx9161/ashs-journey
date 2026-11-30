@@ -1,6 +1,11 @@
 // grass-encounters-checks.mjs — tall-grass kind-matching + the
 // empty-table crash guard (skills-audit fix wave 2, 2026-11-29;
-// fault hunt M1 / M2 / m2).
+// fault hunt M1 / M2 / m2). Wave 3 (same day) narrows the grass
+// law again: grassground leaves the GLOBAL kind set and Lake of
+// Rage stays live through its per-map encounters.grassKinds
+// opt-in — case F below now proves the RESTORED density law on
+// lake-verity and case G proves it on mt-silver (fault hunt
+// round 2, M1).
 //
 // The base grass branch keyed on the raw ',' glyph, so Lake of
 // Rage's authored land table — on a meadow authored entirely in the
@@ -26,8 +31,12 @@
 //   E. negative control: frontierhub carries tall-grass-kind tiles
 //      (',' and '_') but NO encounters block — stepping on either
 //      rolls nothing (the table check, not the terrain, is the gate);
-//   F. density regression: lake-verity's grassground field tiles
-//      roll its (already live) land table, like its ',' patches.
+//   F. density restored (wave 3): lake-verity's grassground field
+//      tiles are inert ground again — only its ',' patches roll
+//      its land table;
+//   G. density restored (wave 3): mt-silver's '_' tiles roll
+//      nothing while its ',' tiles still roll — the exact
+//      pre-wave-2 pacing on a round-2 overshoot map.
 // Rates are forced to 1 inside the test only, to make rolls
 // deterministic; tables, tiles and the branches under test are the
 // shipped ones.
@@ -173,6 +182,11 @@ const driver = `
     const ow = gotoMap('lake-of-rage', 5, 15);
     // The shore meadow (rows 15-16) is the authored land-table ground;
     // the lake islet '_' tiles further north are dressing on water.
+    // Wave 3: the meadow fires through the map's own opt-in —
+    // encounters.grassKinds names grassground; the global set no
+    // longer carries it (cases F/G prove the other side).
+    ok('D: lake-of-rage opts in via encounters.grassKinds', Array.isArray(ow.map.encounters.grassKinds) && ow.map.encounters.grassKinds.includes('grassground'),
+      'grassKinds=' + JSON.stringify(ow.map.encounters.grassKinds));
     const tile = findTile(ow, '_', 15);
     ok('D: lake-of-rage has grassground shore tiles', !!tile);
     ow.map.encounters.rate = 1;
@@ -199,7 +213,7 @@ const driver = `
     }
   }
 
-  // ---- F. lake-verity: grassground field tiles roll its live table ----
+  // ---- F. lake-verity (wave 3): grassground inert, ',' rolls ----
   {
     const ow = gotoMap('lake-verity', 5, 5);
     const tile = findTile(ow, '_');
@@ -207,9 +221,33 @@ const driver = `
     ow.map.encounters.rate = 1;
     const threw = stepOn(ow, tile.x, tile.y);
     ok('F: stepping on grassground does not throw', !threw, threw && String(threw));
-    ok('F: grassground rolls a wild battle', awaitBattle());
+    ok('F: grassground rolls nothing (restored ground texture)', !ow.enc && !inWildBattle());
+    const gtile = findTile(ow, ',');
+    ok('F: lake-verity has tall-grass patches', !!gtile);
+    const threw2 = stepOn(ow, gtile.x, gtile.y);
+    ok('F: stepping on tall grass does not throw', !threw2, threw2 && String(threw2));
+    ok('F: tall grass still rolls a wild battle', awaitBattle());
     const table = ow.map.encounters.table.map((e) => e.species);
     ok('F: the foe comes from the map land table', inWildBattle() && table.includes(game.scenes.top.foe.speciesId),
+      inWildBattle() ? 'foe=' + game.scenes.top.foe.speciesId : 'no battle');
+  }
+
+  // ---- G. mt-silver (wave 3): '_' quiet, ',' rolls ----
+  {
+    const ow = gotoMap('mt-silver', 5, 5);
+    const tile = findTile(ow, '_');
+    ok('G: mt-silver has grassground tiles', !!tile);
+    ow.map.encounters.rate = 1;
+    const threw = stepOn(ow, tile.x, tile.y);
+    ok('G: stepping on grassground does not throw', !threw, threw && String(threw));
+    ok('G: grassground rolls nothing on an overshoot map', !ow.enc && !inWildBattle());
+    const gtile = findTile(ow, ',');
+    ok('G: mt-silver has tall-grass patches', !!gtile);
+    const threw2 = stepOn(ow, gtile.x, gtile.y);
+    ok('G: stepping on tall grass does not throw', !threw2, threw2 && String(threw2));
+    ok('G: tall grass still rolls a wild battle', awaitBattle());
+    const table = ow.map.encounters.table.map((e) => e.species);
+    ok('G: the foe comes from the map land table', inWildBattle() && table.includes(game.scenes.top.foe.speciesId),
       inWildBattle() ? 'foe=' + game.scenes.top.foe.speciesId : 'no battle');
   }
 

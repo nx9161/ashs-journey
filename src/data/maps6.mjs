@@ -9860,6 +9860,9 @@ export const MAPS6 = {
     ],
     "encounters": {
       "rate": 0.12,
+      "grassKinds": [
+        "grassground"
+      ],
       "table": [
         {
           "species": "furret",

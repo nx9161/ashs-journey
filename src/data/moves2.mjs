@@ -138,4 +138,4 @@ export const MOVES2 = {
 // notes in ADR-018; Guillotine completes the OHKO set in the pool.
 MOVES2.kinesis = { id: 'kinesis', name: 'Kinesis', type: 'psychic', cat: 'status', power: 0, acc: 80, pp: 15, effect: { foeStage: { stat: 'acc', delta: -1 } } };
 MOVES2.guillotine = { id: 'guillotine', name: 'Guillotine', type: 'normal', cat: 'physical', power: 0, acc: 30, pp: 5, effect: { ohko: true } };
-MOVES2.slam = { id: 'slam', name: 'Slam', type: 'normal', cat: 'physical', power: 80, acc: 75, pp: 20, effect: {} };
+MOVES2.slam = { id: 'slam', name: 'Slam', type: 'normal', cat: 'physical', power: 80, acc: 75, pp: 20 };

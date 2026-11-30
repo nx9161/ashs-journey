@@ -6,7 +6,7 @@
 // Attached to OverworldScene.prototype; overworld.mjs calls the sys* hooks.
 
 import { MAPS, TRAINERS, WALKABLE } from '../data/maps.mjs';
-import { TILE_CHARS, ALL_FLOOR_KINDS, TALL_GRASS_KINDS } from '../engine/tiles.mjs';
+import { TILE_CHARS, ALL_FLOOR_KINDS, isTallGrassKind } from '../engine/tiles.mjs';
 
 // Dungeon-floor test for the encounter branch (cave-encounters fix,
 // 2026-11-18). The cave branch keyed on the raw glyphs '.'/'R', but the
@@ -17,6 +17,19 @@ import { TILE_CHARS, ALL_FLOOR_KINDS, TALL_GRASS_KINDS } from '../engine/tiles.m
 // classified kind) plus the base floor kinds, which live in the
 // TILE_CHARS literal and in no *_KIND_DEFS family.
 const BASE_FLOOR_KINDS = new Set(['cavefloor', 'towerfloor', 'silphfloor', 'plantfloor', 'housefloor']);
+// Cave-context kinds for the boulder sprite probe (skills-audit
+// fix wave 3): the base cave kinds the legacy glyph probe keyed
+// on ('G' cavewall / 'L' cavefloor / 'N' caveboulder), matched by
+// KIND. Dressed caves (Victory Road's crownfloor family) carry no
+// base cave tiles at all, so inside a cave/indoor/underwater
+// dungeon a dungeon-floor neighbour (isDungeonFloor) is cave
+// context too — the same map-gate idiom as the encounter branch.
+const CAVE_CONTEXT_KINDS = new Set(['cavewall', 'cavefloor', 'caveboulder']);
+function isCaveContextTile(ch, map) {
+  const kind = TILE_CHARS[ch];
+  if (CAVE_CONTEXT_KINDS.has(kind)) return true;
+  return !!((map.cave || map.indoor || map.underwater) && isDungeonFloor(ch));
+}
 function isDungeonFloor(ch) {
   if (ch === '.' || ch === 'R') return true; // legacy triggers, preserved
   const kind = TILE_CHARS[ch];
@@ -691,7 +704,7 @@ Object.assign(OverworldScene.prototype, {
     // set, on tall grass or on a marshbog floor tile (the zone's
     // encounter terrain, read by tile kind — the engine names no
     // zone). The Arden session's set is ['safari'], as shipped.
-    if (saf && (saf.maps || ['safari']).includes(this.mapId) && (TALL_GRASS_KINDS.has(TILE_CHARS[t]) || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
+    if (saf && (saf.maps || ['safari']).includes(this.mapId) && (isTallGrassKind(TILE_CHARS[t], enc) || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
     else if (this.surfing && (t === '~' || t === 'W') && enc.water) { table = enc.water; rate = enc.waterRate || 0.08; }
     // Dungeon encounters: any dungeon-gated map (the Arden cave flag,
     // or an indoor/underwater map) on a dungeon floor tile, matched by
@@ -4344,9 +4357,16 @@ Object.assign(OverworldScene.prototype, {
     if (!this.fxState) return;
     for (const b of this.fxState.boulders.values()) {
       const rowsNow = this.map.rows;
+      // Cave variant by tile KIND (wave 3): the glyph probe
+      // ('G'/'L'/'N') never fired on dressed caves — Victory
+      // Road's cave is crownfloor-family kinds — so its boulders
+      // always drew the surface variant. isCaveContextTile keeps
+      // every map that already worked (pewter / seafoam /
+      // cinnabar, via base cave kinds) and adds the dressed
+      // dungeons via the map-gated floor test.
       const caveNear = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
         const row = rowsNow[b.y + dy]; const ch = row && row[b.x + dx];
-        return ch === 'G' || ch === 'L' || ch === 'N';
+        return !!ch && isCaveContextTile(ch, this.map);
       });
       const spr = g.boulderSprite ? g.boulderSprite(b.x, b.y, caveNear) : g.tileSprite('rock');
       if (!spr) continue;

@@ -558,7 +558,12 @@ export class Game {
     this.applyKeymap();
     this.applyLayout();
     this.scenes.replace(new OverworldScene());
-    this.ui.toast('Welcome back, ' + this.state.player.name + '!');
+    // Save resilience (wave 3): a backup recovery is announced,
+    // never silent — the player knows their save file was corrupt
+    // and this run continues from the last good backup.
+    this.ui.toast(res.recovered === 'backup'
+      ? 'Save file was corrupt — recovered your last good backup. Welcome back, ' + this.state.player.name + '!'
+      : 'Welcome back, ' + this.state.player.name + '!');
   }
 
   startOverworld(opts) {
