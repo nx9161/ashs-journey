@@ -17,6 +17,19 @@ import { TILE_CHARS, ALL_FLOOR_KINDS, isTallGrassKind } from '../engine/tiles.mj
 // classified kind) plus the base floor kinds, which live in the
 // TILE_CHARS literal and in no *_KIND_DEFS family.
 const BASE_FLOOR_KINDS = new Set(['cavefloor', 'towerfloor', 'silphfloor', 'plantfloor', 'housefloor']);
+// Cave-context kinds for the boulder sprite probe (skills-audit
+// fix wave 3): the base cave kinds the legacy glyph probe keyed
+// on ('G' cavewall / 'L' cavefloor / 'N' caveboulder), matched by
+// KIND. Dressed caves (Victory Road's crownfloor family) carry no
+// base cave tiles at all, so inside a cave/indoor/underwater
+// dungeon a dungeon-floor neighbour (isDungeonFloor) is cave
+// context too — the same map-gate idiom as the encounter branch.
+const CAVE_CONTEXT_KINDS = new Set(['cavewall', 'cavefloor', 'caveboulder']);
+function isCaveContextTile(ch, map) {
+  const kind = TILE_CHARS[ch];
+  if (CAVE_CONTEXT_KINDS.has(kind)) return true;
+  return !!((map.cave || map.indoor || map.underwater) && isDungeonFloor(ch));
+}
 function isDungeonFloor(ch) {
   if (ch === '.' || ch === 'R') return true; // legacy triggers, preserved
   const kind = TILE_CHARS[ch];
@@ -4344,9 +4357,16 @@ Object.assign(OverworldScene.prototype, {
     if (!this.fxState) return;
     for (const b of this.fxState.boulders.values()) {
       const rowsNow = this.map.rows;
+      // Cave variant by tile KIND (wave 3): the glyph probe
+      // ('G'/'L'/'N') never fired on dressed caves — Victory
+      // Road's cave is crownfloor-family kinds — so its boulders
+      // always drew the surface variant. isCaveContextTile keeps
+      // every map that already worked (pewter / seafoam /
+      // cinnabar, via base cave kinds) and adds the dressed
+      // dungeons via the map-gated floor test.
       const caveNear = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
         const row = rowsNow[b.y + dy]; const ch = row && row[b.x + dx];
-        return ch === 'G' || ch === 'L' || ch === 'N';
+        return !!ch && isCaveContextTile(ch, this.map);
       });
       const spr = g.boulderSprite ? g.boulderSprite(b.x, b.y, caveNear) : g.tileSprite('rock');
       if (!spr) continue;
