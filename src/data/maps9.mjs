@@ -350,7 +350,7 @@ export const MAPS9 = {
     ],
     "npcs": [
       {"x": 9, "y": 4, "name": "MART CLERK", "art": "clerk-borea", "skin": "#f0c8a0", "shirt": "#c05a3a", "pants": "#2a2a3a", "hair": "#3a2a1a", "dialogue": ["Honeyfield Town Mart — stocked for the road ahead."], "mart": {"stock": ["pokeball", "greatball", "superpotion", "hyperpotion", "antidote", "parlyzheal", "revive"]}},
-      {"x": 11, "y": 6, "name": "FLORIST WREN", "art": "cast-wren-florist", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["Every roof in Honeyfield is a garden that got promoted.", "HEXABEE read the flower fields like a newspaper. Today's headline is always the same: more flowers."]},
+      {"x": 11, "y": 5, "name": "FLORIST WREN", "art": "cast-wren-florist", "skin": "#d8a878", "shirt": "#7a4a8a", "pants": "#2a2a3a", "hair": "#c0c0c0", "dialogue": ["Every roof in Honeyfield is a garden that got promoted.", "HEXABEE read the flower fields like a newspaper. Today's headline is always the same: more flowers."]},
       {"x": 19, "y": 13, "name": "BEEKEEPER ORIN", "art": "cast-orin-bee", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["Honey sweetens the sap, the sap sweetens the trees, the trees sweeten everything else.", "The windworks turbines east keep the valley's hair combed."]},
       {"x": 8, "y": 14, "name": "MEADOW KID FENN", "art": "cast-fenn-meadow", "skin": "#f0c8a0", "shirt": "#3a7a4a", "pants": "#4a3a2a", "hair": "#2a1a0a", "dialogue": ["I can name forty flowers and eleven bees. The bees can name me.", "ORCHLET ripen twice as fast when you compliment the tree. Science, probably."]},
     ],
@@ -1265,7 +1265,7 @@ export const MAPS9 = {
       {"x": 12, "y": 7, "text": "ROUTE 218 — The Bridgeport causeway. Planks over bright water: Revelry behind, the harbour ahead."},
     ],
     "npcs": [
-      {"x": 12, "y": 10, "name": "CAUSEWAY KEEPER DEL", "art": "cast-del-causeway", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["I count gulls at dawn and crossings at dusk. Both numbers are classified.", "GLOWFIN light the shallows under the planks on dark mornings."]},
+      {"x": 12, "y": 9, "name": "CAUSEWAY KEEPER DEL", "art": "cast-del-causeway", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["I count gulls at dawn and crossings at dusk. Both numbers are classified.", "GLOWFIN light the shallows under the planks on dark mornings."]},
     ],
     "encounters": {"rate": 0.11, "table": [{"species": "wingull", "min": 330, "max": 336, "weight": 22}, {"species": "buizel", "min": 330, "max": 336, "weight": 16}, {"species": "shellos", "min": 331, "max": 337, "weight": 14}, {"species": "floatzel", "min": 333, "max": 338, "weight": 8}], "water": [{"species": "tentacool", "min": 330, "max": 336, "weight": 28}, {"species": "wingull", "min": 330, "max": 336, "weight": 20}, {"species": "finneon", "min": 331, "max": 337, "weight": 14}, {"species": "magikarp", "min": 330, "max": 335, "weight": 20}, {"species": "gastrodon", "min": 333, "max": 338, "weight": 6}], "waterRate": 0.08},
     "items": [],
@@ -3600,7 +3600,7 @@ export const MAPS9 = {
       {"x": 12, "y": 7, "text": "ROUTE 227 — The Stark road. Kian on the wind, heat in the stone, and the mountain’s door at the end of it."},
     ],
     "npcs": [
-      {"x": 9, "y": 12, "name": "ASH WALKER BRYN", "art": "cast-bryn-ashwalker", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["The mountain breathes out on this road. Walk like a guest and it tolerates you.", "MAGMADOME leave glass trails where the ash is hottest. Pretty. Do not step."]},
+      {"x": 10, "y": 12, "name": "ASH WALKER BRYN", "art": "cast-bryn-ashwalker", "skin": "#e8b888", "shirt": "#3a6ac0", "pants": "#2a3a4a", "hair": "#1a1a1a", "dialogue": ["The mountain breathes out on this road. Walk like a guest and it tolerates you.", "MAGMADOME leave glass trails where the ash is hottest. Pretty. Do not step."]},
     ],
     "encounters": {"rate": 0.13, "table": [{"species": "camerupt", "min": 393, "max": 399, "weight": 12}, {"species": "rhydon", "min": 393, "max": 399, "weight": 12}, {"species": "skarmory", "min": 393, "max": 399, "weight": 10}, {"species": "fearow", "min": 393, "max": 398, "weight": 14}, {"species": "golem", "min": 394, "max": 400, "weight": 8}, {"species": "magcargo", "min": 393, "max": 399, "weight": 10}], "water": [{"species": "tentacool", "min": 388, "max": 396, "weight": 20}, {"species": "magikarp", "min": 388, "max": 395, "weight": 14}, {"species": "wingull", "min": 389, "max": 396, "weight": 16}, {"species": "pelipper", "min": 390, "max": 397, "weight": 10}, {"species": "mantine", "min": 391, "max": 398, "weight": 8}, {"species": "lumineon", "min": 391, "max": 398, "weight": 8}, {"species": "gyarados", "min": 392, "max": 399, "weight": 5}], "waterRate": 0.08},
     "items": [],
