@@ -21,6 +21,22 @@
 // The schema is untouched (v2): every state here is the shipped
 // freshState() shape, the same vocabulary a parked Run 5 save is
 // written in.
+//
+// Wave 4 (save-slot separation, the U4 residual): manual saves and
+// autosaves no longer share a primary. This suite proves:
+//   H. an autosave never touches the manual slot (byte-identical
+//      primary, no manual backup created or rotated);
+//   I. Continue (load() with no slot) picks the NEWEST valid save
+//      across slots, ties to the manual save;
+//   J. a corrupt autosave falls back to the AUTOSAVE slot's own
+//      backup, flagged, with the manual slot untouched;
+//   K. a legacy single-slot save (exactly what the wave-3 store
+//      wrote) still loads — it IS a manual-slot save;
+//   L. an autosave-only player still gets Continue;
+//   M. erase() clears all four keys, and the Game-side routing
+//      (autosave entry points -> 'auto', Save-now -> 'manual',
+//      the title's both-slots pick) is as designed, asserted on
+//      the shipped sources in the repo's gate idiom.
 // Run: node tests/save-resilience-checks.mjs
 
 // In-memory localStorage, installed BEFORE the store module is
@@ -32,8 +48,8 @@ globalThis.localStorage = {
   removeItem: (k) => { backing.delete(k); },
 };
 
-const { SaveStore, freshState, SAVE_KEY_BAK } = await import('../src/save/store.mjs');
-const { SAVE_KEY } = await import('../src/save/schema.mjs');
+const { SaveStore, freshState, SAVE_KEY_BAK, SAVE_KEY_AUTO_BAK } = await import('../src/save/store.mjs');
+const { SAVE_KEY, SAVE_KEY_AUTO } = await import('../src/save/schema.mjs');
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra) => {
@@ -140,6 +156,125 @@ reset();
   backing.set(SAVE_KEY, JSON.stringify({ v: 999, player: { name: 'X' } }));
   const ld = store.load();
   ok('G: an invalid primary returns invalid, no backup substitution', ld.ok === false && ld.reason === 'invalid', JSON.stringify(ld).slice(0, 120));
+}
+
+// ---- H. an autosave never touches the manual slot ----
+reset();
+{
+  const store = new SaveStore();
+  const stM = freshState();
+  stM.player.name = 'MANUAL';
+  store.save(stM); // no slot arg: the wave-3 default still targets the manual slot
+  const manualBytes = backing.get(SAVE_KEY);
+  ok('H: the default save() writes the manual slot', typeof manualBytes === 'string' && manualBytes.includes('MANUAL'));
+  const stA = freshState();
+  stA.player.name = 'AUTO';
+  const sv = store.save(stA, 'auto');
+  ok('H: autosave succeeds', sv.ok === true);
+  ok('H: the manual primary is byte-identical after the autosave', backing.get(SAVE_KEY) === manualBytes);
+  ok('H: the autosave created no manual backup', backing.get(SAVE_KEY_BAK) === undefined);
+  ok('H: the autosave lives under its own key', (backing.get(SAVE_KEY_AUTO) || '').includes('AUTO'));
+  ok('H: load(auto) reads the autosave', store.load('auto').data.player.name === 'AUTO');
+  ok('H: load(manual) still reads the manual save', store.load('manual').data.player.name === 'MANUAL');
+}
+
+// ---- I. Continue picks the newest valid save across slots ----
+reset();
+{
+  const store = new SaveStore();
+  const setAge = (key, ts) => { const o = JSON.parse(backing.get(key)); o.meta.updatedAt = ts; backing.set(key, JSON.stringify(o)); };
+  const stM = freshState();
+  stM.player.name = 'OLDER-MANUAL';
+  store.save(stM);
+  setAge(SAVE_KEY, 1000);
+  const stA = freshState();
+  stA.player.name = 'NEWER-AUTO';
+  store.save(stA, 'auto');
+  setAge(SAVE_KEY_AUTO, 2000);
+  let ld = store.load();
+  ok('I: Continue picks the newer autosave', ld.ok && ld.data.player.name === 'NEWER-AUTO' && ld.slot === 'auto', JSON.stringify(ld).slice(0, 120));
+  const stM2 = freshState();
+  stM2.player.name = 'NEWER-MANUAL';
+  store.save(stM2);
+  setAge(SAVE_KEY, 3000);
+  ld = store.load();
+  ok('I: Continue picks the newer manual save', ld.ok && ld.data.player.name === 'NEWER-MANUAL' && ld.slot === 'manual');
+  setAge(SAVE_KEY_AUTO, 3000);
+  ld = store.load();
+  ok('I: a tie goes to the deliberate manual save', ld.ok && ld.slot === 'manual' && ld.data.player.name === 'NEWER-MANUAL');
+}
+
+// ---- J. corrupt autosave: its OWN backup answers, manual untouched ----
+reset();
+{
+  const store = new SaveStore();
+  const stM = freshState();
+  stM.player.name = 'KEEP-ME';
+  store.save(stM);
+  const manualBytes = backing.get(SAVE_KEY);
+  const a1 = freshState();
+  a1.player.name = 'AUTO-ONE';
+  store.save(a1, 'auto');
+  const a2 = freshState();
+  a2.player.name = 'AUTO-TWO';
+  store.save(a2, 'auto'); // the auto backup now holds AUTO-ONE
+  ok('J: the autosave backup rotated within the auto slot', (backing.get(SAVE_KEY_AUTO_BAK) || '').includes('AUTO-ONE'));
+  backing.set(SAVE_KEY_AUTO, '{corrupt auto');
+  const ld = store.load('auto');
+  ok('J: corrupt autosave recovers from the AUTOSAVE backup, flagged', ld.ok && ld.recovered === 'backup' && ld.data.player.name === 'AUTO-ONE' && ld.slot === 'auto', JSON.stringify(ld).slice(0, 120));
+  ok('J: the manual slot is byte-identical throughout', backing.get(SAVE_KEY) === manualBytes);
+  const ldm = store.load('manual');
+  ok('J: the manual save still loads, unrecovered', ldm.ok && ldm.data.player.name === 'KEEP-ME' && ldm.recovered === undefined);
+}
+
+// ---- K. a legacy single-slot save (pre-wave-4 shape) still loads ----
+reset();
+{
+  const store = new SaveStore();
+  const st = freshState();
+  st.player.name = 'RUN5-ERA';
+  backing.set(SAVE_KEY, JSON.stringify(st)); // exactly what the wave-3 store wrote: primary only, no auto keys ever
+  ok('K: exists() sees the legacy save', store.exists() === true);
+  const ld = store.load();
+  ok('K: the legacy save loads via Continue, as the manual slot', ld.ok && ld.data.player.name === 'RUN5-ERA' && ld.slot === 'manual', JSON.stringify(ld).slice(0, 120));
+  ok('K: ...and via the explicit manual slot', store.load('manual').ok === true);
+  ok('K: the auto slot honestly reports empty', store.load('auto').reason === 'empty');
+}
+
+// ---- L. an autosave-only player still gets Continue ----
+reset();
+{
+  const store = new SaveStore();
+  const st = freshState();
+  st.player.name = 'AUTO-ONLY';
+  store.save(st, 'auto');
+  ok('L: exists() is true for an autosave-only player', store.exists() === true);
+  const ld = store.load();
+  ok('L: Continue loads the autosave', ld.ok && ld.data.player.name === 'AUTO-ONLY' && ld.slot === 'auto');
+  ok('L: peek(manual) is null while peek(auto) names the save', store.peek('manual') === null && (store.peek('auto') || {}).name === 'AUTO-ONLY');
+}
+
+// ---- M. erase clears all four keys; Game-side routing as designed ----
+reset();
+{
+  const store = new SaveStore();
+  const st = freshState();
+  store.save(st); store.save(st);
+  store.save(st, 'auto'); store.save(st, 'auto');
+  store.erase();
+  ok('M: erase clears all four keys', backing.get(SAVE_KEY) === undefined && backing.get(SAVE_KEY_BAK) === undefined
+    && backing.get(SAVE_KEY_AUTO) === undefined && backing.get(SAVE_KEY_AUTO_BAK) === undefined);
+  ok('M: exists() is false after erase', store.exists() === false);
+
+  const { readFileSync } = await import('node:fs');
+  const main = readFileSync(new URL('../src/game/main.mjs', import.meta.url), 'utf8');
+  const title = readFileSync(new URL('../src/game/title.mjs', import.meta.url), 'utf8');
+  ok('M: autosave() routes to the auto slot', main.includes("this.saveGame(true, 'auto')"));
+  ok('M: autosaveGymWin() routes to the auto slot', main.includes("this.saveGame(false, 'auto')"));
+  ok('M: saveGame defaults the guest store to the auto slot', main.includes("this.store.save(this.state, slot || 'auto')"));
+  ok('M: both Save-now actions write the manual slot', (main.match(/saveGame\(false, 'manual'\)/g) || []).length === 2);
+  ok('M: continueGame consumes a picked slot', main.includes('this._continueSlot') && main.includes('this.store.load(slot)'));
+  ok('M: the title offers the pick only when both slots hold valid saves', title.includes("st.peek('manual')") && title.includes("st.peek('auto')"));
 }
 
 console.log(`\nsave-resilience-checks: ${pass}/${pass + fail}` + (fail ? ` — ${fail} FAILURE(S)` : ''));

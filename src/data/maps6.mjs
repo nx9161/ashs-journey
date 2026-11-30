@@ -6605,7 +6605,7 @@ export const MAPS6 = {
         "ferryArc": "johto"
       },
       {
-        "x": 18,
+        "x": 17,
         "y": 15,
         "name": "BOATMAN REEF",
         "art": "sailor",
@@ -10030,7 +10030,7 @@ export const MAPS6 = {
     ],
     "npcs": [
       {
-        "x": 10,
+        "x": 9,
         "y": 11,
         "name": "HIKER WREN",
         "art": "cast-wren-hiker",

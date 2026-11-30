@@ -14,6 +14,15 @@ const ARC_IDS = new Set(ARCS.map((a) => a.id));
 
 export const SAVE_KEY = 'pdr.save.guest';
 
+// Save-slot separation (skills-audit fix wave 4, 2026-11-29): the
+// autosave slot. Wave 3 gave the one guest slot a .bak; the slots
+// still shared a primary, so an autosave could clobber a manual
+// save. The MANUAL slot keeps the original key and meaning — every
+// existing player save (the parked Run 5 save included) is a manual
+// save and loads exactly as before — and autosaves write here
+// instead. Additive only: the schema stays v2.
+export const SAVE_KEY_AUTO = SAVE_KEY + '.auto';
+
 // Whitelisted top-level keys. Unknown keys => reject (architecture §3.4).
 const TOP_KEYS = ['v', 'player', 'party', 'boxes', 'dex', 'badges', 'story',
   'pikachu', 'settings', 'facilities', 'bag', 'meta', 'currentBox', 'session',

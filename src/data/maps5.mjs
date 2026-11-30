@@ -182,7 +182,7 @@ export const MAPS5 = {
       },
       {
         "x": 8,
-        "y": 15,
+        "y": 14,
         "name": "SAILOR GORAN-MIKA",
         "art": "sailor",
         "skin": "#e8b888",
@@ -196,7 +196,7 @@ export const MAPS5 = {
         "ferry": "mikan"
       },
       {
-        "x": 10,
+        "x": 11,
         "y": 15,
         "name": "CAPT DUNE-NAVE",
         "art": "sailor",
@@ -2229,7 +2229,7 @@ export const MAPS5 = {
       },
       {
         "x": 11,
-        "y": 15,
+        "y": 14,
         "name": "CAPT DUNE-SHAM",
         "art": "cast-dunesham",
         "skin": "#c89878",

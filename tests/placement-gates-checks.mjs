@@ -2256,6 +2256,32 @@
 //     0.60 gate), meanFabric 0.9945 -> 0.9952.
 //     (Register: your_files/game-feel-program/
 //     a-signposting/SPEC.md.)
+//     SEVENTIETH DOCUMENTED EXCEPTION (SKILLS-AUDIT
+//     FIX WAVE 4 — NPC placement reseats, 2026-11-29):
+//     five towns' pins are their POST-RESEAT tuples.
+//     Fault-hunt round 3 (m1) found 11 NPCs standing on
+//     non-walkable tiles; wave 4 reseated them onto the
+//     adjacent floor tiles they were dressed against
+//     (data-only; the new audit-npc-placement census
+//     holds 603/603). NPCs are desire-line endpoints in
+//     analyzeMap, so a reseat moves the two clarity
+//     means and nothing else — every structural field
+//     (conn, step-offs, components, junctions, apron,
+//     unanchored) is identical in all five towns, and
+//     gate STATUS stays PASS in all five (fabric >=
+//     0.98, strict >= 0.60 throughout). The moves:
+//     valencia meanStrict/meanFabric 0.9808 -> 0.981
+//     (both sailors off the lamp/rock onto the pier
+//     floor); olivine 0.6186/0.9819 -> 0.6177/0.9818
+//     (the boatman off the sign onto the harbour row);
+//     petalburg 0.6643 -> 0.6655 strict, fabric
+//     unchanged (the fisher off the lamp onto the shore
+//     ground); mauville 0.7977/0.9919 -> 0.802/0.9955
+//     (the corner regular off the coil onto the town
+//     ground); floaroma 0.7784/0.9811 -> 0.7785/0.9814
+//     (the florist off the honeytree into the flowers
+//     beside it). Reseat tiles were chosen against this
+//     scoring path so no town's gate flips.
 
 import { loadMaps, makeTiers, townSetOf, analyzeMap } from '../scripts/audit-desire-paths.mjs';
 import { scoreTown, gateCheck, tiersFor, STREET_REGISTRY } from '../scripts/audit-placement.mjs';
@@ -2322,7 +2348,7 @@ const PIN = {
   "evergrande": [1, 42, 42, 5, 5, 1, 10, 0, 0, 0.938, 0, 0, 0, 0, 0.7554, 0.9928],
   "fallarbor": [1, 90, 90, 6, 6, 1, 3, 0, 0, 0.875, 0, 0, 0, 0, 0.7047, 0.9872],
   "fight-area": [1, 72, 72, 5, 5, 1, 4, 0, 0, 0.929, 0, 0, 0, 0, 0.8295, 1],
-  "floaroma": [1, 72, 72, 5, 5, 1, 3, 0, 0, 0.857, 0, 0, 0, 0, 0.7784, 0.9811],
+  "floaroma": [1, 72, 72, 5, 5, 1, 3, 0, 0, 0.857, 0, 0, 0, 0, 0.7785, 0.9814],
   "fortree": [1, 110, 110, 7, 7, 1, 4, 0, 0, 0.824, 0, 0, 0, 1, 0.6701, 0.9801],
   "frontierhub": [1, 210, 210, 15, 15, 1, 3, 0, 0, 0.85, 0, 0, 0, 0, 0.9811, 0.9811],
   "fuchsia": [1, 182, 182, 9, 9, 1, 3, 0, 0, 0.643, 0, 0, 0, 0, 0.8842, 0.9952],
@@ -2336,19 +2362,19 @@ const PIN = {
   "lilycove": [1, 72, 72, 5, 5, 1, 9, 0, 0, 0.647, 0, 0, 0, 0, 0.724, 0.9898],
   "littleroot": [1, 90, 90, 8, 8, 1, 15, 0, 0, 0.714, 0, 0, 0, 1, 0.674, 0.9848],
   "mahogany": [1, 156, 156, 7, 7, 1, 5, 0, 0, 0.786, 0, 0, 0, 0, 0.9332, 1],
-  "mauville": [1, 210, 210, 7, 7, 1, 11, 0, 0, 0.857, 0, 0, 0, 0, 0.7977, 0.9919],
+  "mauville": [1, 210, 210, 7, 7, 1, 11, 0, 0, 0.857, 0, 0, 0, 0, 0.802, 0.9955],
   "mikan": [1, 72, 72, 7, 7, 1, 2, 0, 0, 0.875, 0, 0, 0, 0, 0.9809, 0.9809],
   "moro": [1, 30, 30, 4, 4, 1, 3, 0, 0, 0.625, 0, 0, 0, 0, 0.9856, 0.9856],
   "mossdeep": [1, 132, 132, 6, 6, 1, 14, 0, 0, 0.643, 0, 0, 0, 0, 0.7436, 0.9944],
   "navel": [1, 90, 90, 6, 6, 1, 5, 0, 0, 0.813, 0, 0, 0, 0, 0.9801, 0.9801],
   "newbark": [1, 72, 72, 7, 7, 1, 5, 0, 0, 0.857, 0, 0, 0, 0, 0.7385, 0.9913],
   "oldale": [1, 110, 110, 5, 5, 1, 11, 0, 0, 0.857, 0, 0, 0, 1, 0.6991, 0.9821],
-  "olivine": [1, 110, 110, 7, 7, 1, 11, 0, 0, 0.857, 0, 0, 0, 0, 0.6186, 0.9819],
+  "olivine": [1, 110, 110, 7, 7, 1, 11, 0, 0, 0.857, 0, 0, 0, 0, 0.6177, 0.9818],
   "oreburgh": [1, 182, 182, 8, 8, 1, 3, 0, 0, 0.714, 0, 0, 0, 0, 0.7912, 0.9994],
   "pacifidlog": [1, 30, 30, 4, 4, 1, 4, 0, 0, 0.75, 0, 0, 0, 0, 0.6569, 0.9807],
   "pallet": [1, 90, 90, 6, 6, 1, 5, 0, 0, 0.643, 0, 0, 0, 0, 0.8705, 0.9952],
   "pastoria": [1, 182, 182, 8, 8, 1, 4, 0, 0, 0.824, 0, 0, 0, 0, 0.6288, 0.994],
-  "petalburg": [1, 110, 110, 7, 7, 1, 10, 1, 0, 0.643, 0, 0, 0, 1, 0.6643, 0.9896],
+  "petalburg": [1, 110, 110, 7, 7, 1, 10, 1, 0, 0.643, 0, 0, 0, 1, 0.6655, 0.9896],
   "pewter": [1, 110, 110, 8, 8, 1, 6, 0, 0, 0.824, 0, 0, 0, 0, 0.8602, 1],
   "pummelo": [0, 56, 56, 6, 6, 1, 4, 0, 0, 0.882, 0, 0, 0, 0, 0.9527, 0.9527],
   "resort-area": [1, 182, 182, 6, 6, 1, 8, 0, 0, 0.857, 0, 0, 0, 0, 0.8323, 0.9829],
@@ -2365,7 +2391,7 @@ const PIN = {
   "survival-area": [1, 72, 72, 5, 5, 1, 3, 0, 0, 0.929, 0, 0, 0, 0, 0.7473, 1],
   "trovita": [0, 56, 56, 6, 6, 1, 2, 0, 0, 0.813, 0, 0, 0, 0, 0.9767, 0.9767],
   "twinleaf": [1, 90, 90, 6, 6, 1, 3, 0, 0, 0.824, 0, 0, 0, 0, 0.7674, 0.9964],
-  "valencia": [1, 72, 72, 7, 7, 1, 2, 0, 0, 0.929, 0, 0, 0, 0, 0.9808, 0.9808],
+  "valencia": [1, 72, 72, 7, 7, 1, 2, 0, 0, 0.929, 0, 0, 0, 0, 0.981, 0.981],
   "veilstone": [1, 132, 132, 8, 8, 1, 8, 0, 0, 0.765, 0, 0, 0, 0, 0.6733, 0.9965],
   "verdanturf": [1, 90, 90, 6, 6, 1, 4, 0, 0, 0.875, 0, 0, 0, 1, 0.8056, 0.9829],
   "vermilion": [1, 110, 110, 7, 7, 1, 7, 0, 0, 0.8, 0, 0, 0, 0, 0.8378, 0.9961],
