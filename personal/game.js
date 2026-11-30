@@ -1874,13 +1874,13 @@ const TILE_CHARS = {
   '#': 'tree', '.': 'path', ',': 'grass', '~': 'water',
   // Premium+ W0 (TX-1 prerequisite): '_' = grassground — grass texture.
   // Walkable ground; W5 re-dresses path cells with it. Encounter law
-  // (skills-audit fix wave 2, 2026-11-29): grassground is a member of
-  // TALL_GRASS_KINDS, so on a map that carries a land encounter table
-  // it rolls encounters exactly like ',' grass; on a map with no land
-  // table it stays inert. Dressing a cell grassground on a
-  // table-carrying map therefore DOES create encounter ground — the
-  // census gate (audit-encounter-tables) keeps table and terrain in
-  // step.
+  // (restored by skills-audit fix wave 3, 2026-11-29): grassground is
+  // ground texture, NO encounters — the encounter branches never test
+  // for it globally. Wave 2 briefly made it a global TALL_GRASS_KINDS
+  // member and ignited 11 maps whose paths are dressed in it; the
+  // single exception is per-map: a map whose meadow genuinely is
+  // grassground (Lake of Rage) opts in via encounters.grassKinds,
+  // consumed through isTallGrassKind — see TALL_GRASS_KINDS below.
   '_': 'grassground',
   'H': 'house', 'D': 'door', 'S': 'sign', 'G': 'gymwall',
   'E': 'gymdoor', 'C': 'centerdoor', 'F': 'flower', 'R': 'rock',
@@ -7172,22 +7172,41 @@ const ALL_FLOOR_KINDS = new Set([
   WD_KIND_DEFS,
 ].flatMap((defs) => defs.filter(([, c]) => c === 'floor').map(([k]) => k)));
 
-// TALL_GRASS_KINDS (skills-audit fix wave 2, 2026-11-29): the tile
-// kinds the overworld's tall-grass encounter branch triggers on,
-// matched by KIND (TILE_CHARS) like the dungeon branch matches
-// ALL_FLOOR_KINDS — 'grass' is the legacy ',' patch, 'grassground'
-// is the '_' meadow ground the later regions dress their wild
-// fields in. The branch is double-gated by the map carrying a land
-// table, so kind-matching alone ignites nothing: a map with no
-// table (towns, frontierhub) stays quiet on this ground, and a map
-// whose table was dead only because its grass is grassground (Lake
-// of Rage, authored with '_' from its first commit) rolls again.
-// The engine (overworld.mjs base branch, overworld-systems.mjs
-// safari branch) and scripts/audit-encounter-tables.mjs both
-// consume THIS set. tropgrass ('ẟ') is deliberately NOT a member:
+// TALL_GRASS_KINDS: the tile kinds the overworld's tall-grass
+// encounter branches trigger on GLOBALLY, matched by KIND
+// (TILE_CHARS) like the dungeon branch matches ALL_FLOOR_KINDS —
+// 'grass' is the legacy ',' patch kind, and it is the ONLY global
+// member. History: wave 2 (2026-11-29) added 'grassground' here
+// to light Lake of Rage's meadow, but grassground is the ground/
+// path texture on 11 other table-carrying maps and their trigger
+// share of walkable ground exploded (fault hunt round 2, M1).
+// Wave 3 took it back out: grassground triggers ONLY where a map
+// opts in per-map via encounters.grassKinds (isTallGrassKind
+// below; the census gate enumerates the opt-ins — today exactly
+// Lake of Rage). The branches stay double-gated by the map
+// carrying a land table, so kind-matching alone ignites nothing:
+// a map with no table (towns, frontierhub) stays quiet on this
+// ground. The engine (overworld.mjs base branch,
+// overworld-systems.mjs safari branch) and
+// scripts/audit-encounter-tables.mjs all consume this set through
+// isTallGrassKind. tropgrass ('ẟ') is deliberately NOT a member:
 // its encounter intent is unverified (the census prints it as a
 // disclosure, never a trigger).
-const TALL_GRASS_KINDS = new Set(['grass', 'grassground']);
+const TALL_GRASS_KINDS = new Set(['grass']);
+
+// isTallGrassKind (skills-audit fix wave 3, 2026-11-29): the one
+// predicate both grass encounter branches (overworld.mjs base,
+// overworld-systems.mjs safari) and the census gate consume —
+// a tile kind triggers the land table if it is in the global
+// TALL_GRASS_KINDS base set OR in the stepping map's own
+// encounters.grassKinds opt-in. The opt-in is per-map data, so a
+// kind that is encounter terrain on one map (Lake of Rage's
+// grassground meadow) stays inert ground on every other map.
+function isTallGrassKind(kind, enc) {
+  if (TALL_GRASS_KINDS.has(kind)) return true;
+  const opt = enc && enc.grassKinds;
+  return Array.isArray(opt) && opt.includes(kind);
+}
 
 
 // ---- src/engine/sprites.mjs ----
@@ -145318,7 +145337,7 @@ const MOVES2 = {
 // notes in ADR-018; Guillotine completes the OHKO set in the pool.
 MOVES2.kinesis = { id: 'kinesis', name: 'Kinesis', type: 'psychic', cat: 'status', power: 0, acc: 80, pp: 15, effect: { foeStage: { stat: 'acc', delta: -1 } } };
 MOVES2.guillotine = { id: 'guillotine', name: 'Guillotine', type: 'normal', cat: 'physical', power: 0, acc: 30, pp: 5, effect: { ohko: true } };
-MOVES2.slam = { id: 'slam', name: 'Slam', type: 'normal', cat: 'physical', power: 80, acc: 75, pp: 20, effect: {} };
+MOVES2.slam = { id: 'slam', name: 'Slam', type: 'normal', cat: 'physical', power: 80, acc: 75, pp: 20 };
 
 
 // ---- src/data/contest.mjs ----
@@ -146572,9 +146591,10 @@ const MAP_LIST = Object.keys(MAPS);
 // coordinate-keyed in each map's warps[] list.
 const WALKABLE = new Set(['.', ',', 'D', 'E', 'C', 'F', 'J', 'K', '1', '2', 'V', 'Y', '4', '5', '7', '8', '9',
   // Premium+ W0: '_' grassground is walkable ground (grass texture).
-  // Encounter law (skills-audit fix wave 2): grassground is a
-  // TALL_GRASS_KINDS member — it rolls encounters on maps carrying a
-  // land table and stays inert on maps without one.
+  // Encounter law (skills-audit fix wave 3): grassground is NOT a
+  // global TALL_GRASS_KINDS member — it is inert ground texture
+  // everywhere except a map that opts in via encounters.grassKinds
+  // (today only lake-of-rage, whose meadow is authored in it).
   '_',
   // Wave 5b: the single-tile house doors (s house, w wood, y brick)
   // become step-warp thresholds now that the houses are enterable.
@@ -166298,6 +166318,9 @@ const MAPS6 = {
     ],
     "encounters": {
       "rate": 0.12,
+      "grassKinds": [
+        "grassground"
+      ],
       "table": [
         {
           "species": "furret",
@@ -192875,13 +192898,35 @@ function saveSizeBytes(data) {
 // ---- src/save/store.mjs ----
 // store.mjs — guest localStorage save store (Track A).
 // Versioned JSON, quota-exceeded guard, export-before-overwrite (PRD edge 9).
+// Save resilience (skills-audit fix wave 3, 2026-11-29): every
+// successful save first rotates the CURRENT primary into the .bak
+// slot — but only if that primary still parses and validates, so
+// a corrupt primary can never poison the backup. On load, a
+// corrupt-json primary falls back to the backup and says so in
+// the result (recovered: 'backup'); with no usable backup the
+// result is the honest corrupt-json it always was. Additive only:
+// the schema stays v2 and the primary key/shape are untouched.
 
+
+const SAVE_KEY_BAK = SAVE_KEY + '.bak';
 
 function storage() {
   try {
     if (typeof localStorage !== 'undefined') return localStorage;
   } catch (e) { /* fall through */ }
   return null;
+}
+
+// The one parse pipeline (parse -> migrate -> validate) shared by
+// load(), the backup fallback, and the save-time rotation check.
+function parseSave(raw) {
+  let data;
+  try { data = JSON.parse(raw); }
+  catch (e) { return { ok: false, reason: 'corrupt-json' }; }
+  data = migrate(data);
+  const v = validateSave(data);
+  if (!v.ok) return { ok: false, reason: 'invalid', errors: v.errors };
+  return { ok: true, data };
 }
 
 class SaveStore {
@@ -192900,13 +192945,21 @@ class SaveStore {
     if (!s) return { ok: false, reason: 'no-storage' };
     const raw = s.getItem(SAVE_KEY);
     if (raw === null) return { ok: false, reason: 'empty' };
-    let data;
-    try { data = JSON.parse(raw); }
-    catch (e) { return { ok: false, reason: 'corrupt-json' }; }
-    data = migrate(data);
-    const v = validateSave(data);
-    if (!v.ok) return { ok: false, reason: 'invalid', errors: v.errors };
-    return { ok: true, data };
+    const r = parseSave(raw);
+    if (r.ok) return r;
+    if (r.reason === 'corrupt-json') {
+      // Fall back to the last good save's backup — and SAY so:
+      // the caller (and the player, via continueGame's toast)
+      // learns the primary was corrupt and this state is the
+      // backup, never a silent substitution. A backup that does
+      // not itself parse and validate is no fallback at all.
+      const bak = s.getItem(SAVE_KEY_BAK);
+      if (bak !== null) {
+        const rb = parseSave(bak);
+        if (rb.ok) return { ok: true, data: rb.data, recovered: 'backup', primaryReason: 'corrupt-json' };
+      }
+    }
+    return r;
   }
 
   save(state) {
@@ -192916,6 +192969,14 @@ class SaveStore {
     const bytes = saveSizeBytes(state);
     if (bytes > 65536) { this.lastError = 'over-budget'; return { ok: false, reason: 'over-budget', bytes }; }
     try {
+      // Rotate BEFORE overwriting: the previous good save becomes
+      // the backup. Only a primary that still parses and validates
+      // is rotated — a corrupt primary must never evict a good
+      // backup. Best-effort: a failed rotation never blocks a save.
+      const prev = s.getItem(SAVE_KEY);
+      if (prev !== null && parseSave(prev).ok) {
+        try { s.setItem(SAVE_KEY_BAK, prev); } catch (e) { /* backup is best-effort */ }
+      }
       s.setItem(SAVE_KEY, JSON.stringify(state));
     } catch (e) {
       // Quota guard: never silently overwrite — surface + offer export.
@@ -192927,7 +192988,7 @@ class SaveStore {
 
   erase() {
     const s = storage();
-    if (s) s.removeItem(SAVE_KEY);
+    if (s) { s.removeItem(SAVE_KEY); s.removeItem(SAVE_KEY_BAK); }
   }
 
   exportFile(state) {
@@ -203571,15 +203632,20 @@ class OverworldScene {
     // UI v2.2 defect 4 guard: no living ally -> no encounter, ever (a battle
     // with no active mon soft-locks; the intro grant makes this unreachable
     // in a converged state, this keeps legacy/edge states safe).
-    // Skills-audit wave 2: tall grass is matched by tile KIND via
-    // TALL_GRASS_KINDS (tiles.mjs) — ',' grass and '_' grassground are
-    // the same encounter terrain. The raw-glyph test is what left Lake
-    // of Rage's authored table dead: its meadow was authored in
-    // grassground from its first commit. The map's table (checked
-    // here, and again in startEncounter) is the second gate: a map
-    // with no land table stays quiet on this ground.
+    // Tall grass is matched by tile KIND via isTallGrassKind
+    // (tiles.mjs): the global TALL_GRASS_KINDS base set (the ','
+    // patch kind) plus THIS map's own encounters.grassKinds
+    // opt-in. The raw-glyph test is what left Lake of Rage's
+    // authored table dead (its meadow was authored in grassground
+    // from its first commit); wave 2's global grassground
+    // membership lit it but also ignited 11 maps that dress their
+    // paths in the same kind, so wave 3 keeps Lake of Rage live
+    // through its per-map opt-in and grassground stays inert
+    // ground everywhere else. The map's table (checked here, and
+    // again in startEncounter) is the second gate: a map with no
+    // land table stays quiet on this ground.
     const t = this.tileAt(x, y);
-    if (TALL_GRASS_KINDS.has(TILE_CHARS[t]) && this.map.encounters && !g.state.story.flags.noEncounters
+    if (isTallGrassKind(TILE_CHARS[t], this.map.encounters) && this.map.encounters && !g.state.story.flags.noEncounters
       && g.state.party.some((m) => m && m.hp > 0)) {
       // GD balance: the FIRST grass step on Route 1 is a scripted tutorial
       // encounter (Lv 3 SCURRAT), not a random roll — the <3min first-catch
@@ -204919,6 +204985,19 @@ class EvolutionScene {
 // classified kind) plus the base floor kinds, which live in the
 // TILE_CHARS literal and in no *_KIND_DEFS family.
 const BASE_FLOOR_KINDS = new Set(['cavefloor', 'towerfloor', 'silphfloor', 'plantfloor', 'housefloor']);
+// Cave-context kinds for the boulder sprite probe (skills-audit
+// fix wave 3): the base cave kinds the legacy glyph probe keyed
+// on ('G' cavewall / 'L' cavefloor / 'N' caveboulder), matched by
+// KIND. Dressed caves (Victory Road's crownfloor family) carry no
+// base cave tiles at all, so inside a cave/indoor/underwater
+// dungeon a dungeon-floor neighbour (isDungeonFloor) is cave
+// context too — the same map-gate idiom as the encounter branch.
+const CAVE_CONTEXT_KINDS = new Set(['cavewall', 'cavefloor', 'caveboulder']);
+function isCaveContextTile(ch, map) {
+  const kind = TILE_CHARS[ch];
+  if (CAVE_CONTEXT_KINDS.has(kind)) return true;
+  return !!((map.cave || map.indoor || map.underwater) && isDungeonFloor(ch));
+}
 function isDungeonFloor(ch) {
   if (ch === '.' || ch === 'R') return true; // legacy triggers, preserved
   const kind = TILE_CHARS[ch];
@@ -205558,7 +205637,7 @@ Object.assign(OverworldScene.prototype, {
     // set, on tall grass or on a marshbog floor tile (the zone's
     // encounter terrain, read by tile kind — the engine names no
     // zone). The Arden session's set is ['safari'], as shipped.
-    if (saf && (saf.maps || ['safari']).includes(this.mapId) && (TALL_GRASS_KINDS.has(TILE_CHARS[t]) || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
+    if (saf && (saf.maps || ['safari']).includes(this.mapId) && (isTallGrassKind(TILE_CHARS[t], enc) || TILE_CHARS[t] === 'marshbog')) { table = enc.table; rate = enc.rate; }
     else if (this.surfing && (t === '~' || t === 'W') && enc.water) { table = enc.water; rate = enc.waterRate || 0.08; }
     // Dungeon encounters: any dungeon-gated map (the Arden cave flag,
     // or an indoor/underwater map) on a dungeon floor tile, matched by
@@ -209211,9 +209290,16 @@ Object.assign(OverworldScene.prototype, {
     if (!this.fxState) return;
     for (const b of this.fxState.boulders.values()) {
       const rowsNow = this.map.rows;
+      // Cave variant by tile KIND (wave 3): the glyph probe
+      // ('G'/'L'/'N') never fired on dressed caves — Victory
+      // Road's cave is crownfloor-family kinds — so its boulders
+      // always drew the surface variant. isCaveContextTile keeps
+      // every map that already worked (pewter / seafoam /
+      // cinnabar, via base cave kinds) and adds the dressed
+      // dungeons via the map-gated floor test.
       const caveNear = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
         const row = rowsNow[b.y + dy]; const ch = row && row[b.x + dx];
-        return ch === 'G' || ch === 'L' || ch === 'N';
+        return !!ch && isCaveContextTile(ch, this.map);
       });
       const spr = g.boulderSprite ? g.boulderSprite(b.x, b.y, caveNear) : g.tileSprite('rock');
       if (!spr) continue;
@@ -210900,7 +210986,12 @@ class Game {
     this.applyKeymap();
     this.applyLayout();
     this.scenes.replace(new OverworldScene());
-    this.ui.toast('Welcome back, ' + this.state.player.name + '!');
+    // Save resilience (wave 3): a backup recovery is announced,
+    // never silent — the player knows their save file was corrupt
+    // and this run continues from the last good backup.
+    this.ui.toast(res.recovered === 'backup'
+      ? 'Save file was corrupt — recovered your last good backup. Welcome back, ' + this.state.player.name + '!'
+      : 'Welcome back, ' + this.state.player.name + '!');
   }
 
   startOverworld(opts) {
