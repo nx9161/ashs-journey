@@ -344,7 +344,26 @@ const driver = `
     g.state.bag.fullrestore = 9; g.state.bag.maxrevive = 9;
   }
   function driveBattle(g) {
-    var guard = 0;
+    // Competent-player standard (wave-5 follow-up): the greedy move
+    // picker stays, but the driver now also plays the two lines a real
+    // player uses against the smart AI — it spends a Full Restore on a
+    // hurt or incapacitated active mon, and it switches a sleeping or
+    // confused mon out for a healthy bench mon instead of leaving it
+    // as Dream Eater / self-hit fodder. Both rules key off what the
+    // save actually holds: the deliberate-loss drives (a lone Lv5
+    // Rattata, no Full Restores in the bag) satisfy neither, so the
+    // loss branches still lose.
+    var guard = 0, volSwitches = 0, bagMisses = 0, wantHealthyPick = false;
+    var lastSeen = {}, recentDmg = {}, healMark = -1;
+    function healthyBench(b) {
+      var best = -1, bs = 0.5;
+      g.state.party.forEach(function (mm, i) {
+        if (mm === b.ally || mm.hp <= 0 || mm.egg || mm.status || mm.confused) return;
+        var f = mm.hp / mm.maxHp;
+        if (f > bs) { bs = f; best = i; }
+      });
+      return best;
+    }
     while ((g.scenes.top instanceof BattleScene) && guard < 1500) {
       guard++;
       drain(g);
@@ -353,15 +372,85 @@ const driver = `
       if (g.ui.menuOpen) {
         var m = g.ui.menu;
         if (m.kind === 'commands') {
-          var idx = m.items.findIndex(function (it) { return !it.disabled && it.value === 'fight'; });
+          var cmd = 'fight', ally = b.ally;
+          if (ally && ally.hp > 0) {
+            var ai2 = g.state.party.indexOf(ally);
+            // Track the foe's last observed hit on this mon (HP lost
+            // since the previous command menu; a heal we used sets the
+            // baseline back to full via healMark). The heal rule below
+            // refuses to heal into a re-kill: if the foe's last hit
+            // took >=55% of max HP, a Full Restore just donates the
+            // turn — a competent player attacks (or switches) instead.
+            if (healMark === ai2) { lastSeen[ai2] = ally.maxHp; healMark = -1; }
+            else if (healMark >= 0) healMark = -1;
+            if (lastSeen[ai2] !== undefined && lastSeen[ai2] > ally.hp) recentDmg[ai2] = lastSeen[ai2] - ally.hp;
+            lastSeen[ai2] = ally.hp;
+            var frac = ally.hp / ally.maxHp;
+            var dmg = recentDmg[ai2] || 0;
+            // (b) Switch out a sleeping or confused active mon when a
+            // healthy bench mon exists: the benched mon stops donating
+            // turns (and Dream Eater targets) right now. (A Full
+            // Restore would wake a sleeper but does NOT cure confusion
+            // in this engine, so confusion is the switch rule's job.)
+            if ((ally.status === 'sleep' || ally.confused) && volSwitches < 3 && healthyBench(b) >= 0) cmd = 'party';
+            // (a) Full Restore: a hurt mon (<=40% HP) the foe cannot
+            // simply re-kill from full, or to clear a status that stops
+            // it acting — sleep/freeze outright (no healthy bench mon
+            // to rotate to, or the switch cap is spent), paralysis
+            // only when the mon is also hurt.
+            else if (bagMisses < 2 && (g.state.bag.fullrestore || 0) > 0
+              && ((frac <= 0.4 && dmg < ally.maxHp * 0.55)
+                || ally.status === 'sleep' || ally.status === 'freeze'
+                || (ally.status === 'paralysis' && frac <= 0.4))) cmd = 'bag';
+          }
+          if (cmd === 'party') { volSwitches++; wantHealthyPick = true; }
+          var idx = m.items.findIndex(function (it) { return !it.disabled && it.value === cmd; });
+          if (idx < 0 && cmd !== 'fight') idx = m.items.findIndex(function (it) { return !it.disabled && it.value === 'fight'; });
           g.ui.debugChoose(idx >= 0 ? idx : 0); tk(g, 3);
         } else if (m.title === 'Choose a move') {
           var best = 0, bs = -1;
           var foeTypes = SPECIES[b.foe.speciesId].types, allyTypes = SPECIES[b.ally.speciesId].types;
           m.items.forEach(function (it, i) { if (it.disabled) return; var slot = b.ally.moves[i]; if (!slot) return; var md = MOVES[slot.id]; var sc = md.cat === 'status' ? 0.05 : (md.power || 0) * effectiveness(md.type, foeTypes) * (allyTypes.includes(md.type) ? 1.5 : 1); if (sc > bs) { bs = sc; best = i; } });
           g.ui.debugChoose(best); tk(g, 3);
+        } else if (m.title === 'Bag') {
+          var bi = m.items.findIndex(function (it) { return !it.disabled && it.value === 'fullrestore'; });
+          if (bi < 0) { bagMisses++; bi = m.items.findIndex(function (it) { return it.value === null; }); }
+          g.ui.debugChoose(bi >= 0 ? bi : m.items.length - 1); tk(g, 3);
+        } else if (m.title && m.title.indexOf('Use ') === 0) {
+          // 'Use Full Restore on...' — item values are party indices,
+          // and the heal rule fired for the ACTIVE mon, so target it.
+          // If its row is somehow unusable, heal the frailest living
+          // mon the menu allows rather than backing out into a loop.
+          var ai = g.state.party.indexOf(b.ally);
+          var ti = m.items.findIndex(function (it) { return !it.disabled && it.value === ai; });
+          if (ti < 0) {
+            var lf = 2;
+            m.items.forEach(function (it, i) {
+              if (it.disabled || typeof it.value !== 'number' || it.value < 0) return;
+              var mm = g.state.party[it.value];
+              if (mm && mm.hp > 0 && mm.hp / mm.maxHp < lf) { lf = mm.hp / mm.maxHp; ti = i; }
+            });
+          }
+          if (ti < 0) ti = m.items.findIndex(function (it) { return it.value === -1; });
+          var tv = ti >= 0 ? m.items[ti].value : -1;
+          if (typeof tv === 'number' && tv >= 0) healMark = tv;
+          g.ui.debugChoose(ti >= 0 ? ti : m.items.length - 1); tk(g, 3);
         } else if (m.title === 'Choose next Kin' || m.title === 'Party') {
-          var idx2 = g.state.party.findIndex(function (mm) { return mm.hp > 0 && mm !== b.ally; });
+          var idx2 = -1;
+          if (m.title === 'Party' && wantHealthyPick) {
+            // The voluntary switch this driver asked for: bring in the
+            // healthiest bench mon, not just the first living one.
+            wantHealthyPick = false;
+            var bf = 0;
+            m.items.forEach(function (it, i) {
+              if (it.disabled || typeof it.value !== 'number' || it.value < 0) return;
+              var mm = g.state.party[it.value];
+              if (!mm || mm === b.ally || mm.hp <= 0) return;
+              var f = mm.hp / mm.maxHp;
+              if (f > bf) { bf = f; idx2 = i; }
+            });
+          }
+          if (idx2 < 0) idx2 = g.state.party.findIndex(function (mm) { return mm.hp > 0 && mm !== b.ally; });
           g.ui.debugChoose(idx2 >= 0 ? idx2 : m.items.length - 1); tk(g, 3);
         } else { g.ui.debugChoose(m.items.length - 1); tk(g, 3); }
       } else { pA(g); tk(g, 3); }
