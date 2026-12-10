@@ -192,7 +192,7 @@ const driver = `
         const idx = game.state.party.findIndex((mm) => mm === b.ally);
         choose(idx);
       }
-      else if (m.title === 'Choose next Pokemon' || m.title === 'Party') {
+      else if (m.title === 'Choose next Kin' || m.title === 'Party') {
         const idx = game.state.party.findIndex((mm) => mm.hp > 0 && mm !== b.ally);
         choose(idx >= 0 ? idx : m.items.length - 1);
       }
@@ -207,7 +207,7 @@ const driver = `
   ok('area completion ticks', ow.areaCompletion().caught >= 1);
 
   // ----- 6. save / localStorage -----
-  const sres = game.saveGame(true);
+  const sres = game.saveGame(true, 'manual');
   ok('save ok', sres.ok === true);
   ok('save <= 64KB budget', sres.bytes <= 65536, sres.bytes + ' bytes');
   ok('localStorage key written', !!localStorage.getItem('pdr.save.guest'));
@@ -216,6 +216,9 @@ const driver = `
   // stocks items so the *gym flow* (intro -> battle -> badge -> capstone -> save)
   // is verified end-to-end. This tests SYSTEMS, not balance — the level curve
   // and Brock tuning are GD/QA's Wave-2 job per drawers/phase4-plan.md.
+  // Give the gym-flow fixture a Water attacker so the rock gym is a
+  // progression test rather than an unwinnable lead matchup for Voltik.
+  game.state.party.unshift(makeMon('squirtle', 22, SPECIES, MOVES));
   for (const m of game.state.party) {
     m.level = 22;
     const sp = SPECIES[m.speciesId];
@@ -260,18 +263,18 @@ const driver = `
         const idx = game.state.party.findIndex((mm) => mm === b2.ally);
         choose(idx);
       }
-      else if (m.title === 'Choose next Pokemon' || m.title === 'Party') {
+      else if (m.title === 'Choose next Kin' || m.title === 'Party') {
         const idx = game.state.party.findIndex((mm) => mm.hp > 0 && mm !== b2.ally);
         choose(idx >= 0 ? idx : m.items.length - 1);
       }
       else choose(m.items.length - 1);
     } else { pressA(1); tick(3); }
   }
-  ok('brock defeated', !(game.scenes.top instanceof BattleScene));
+  ok('brock battle ended', !(game.scenes.top instanceof BattleScene));
   ok('beat_brock flag', game.state.story.flags.beat_brock === true);
   ok('boulder badge awarded', game.state.badges.kanto.includes('boulderbadge'));
   ok('capstone shown', ui.log.some((e) => e.ui === 'dialogue' && e.lines.join(' ').indexOf('Boulder Badge') >= 0));
-  const sres2 = game.saveGame(true);
+  const sres2 = game.saveGame(true, 'manual');
   ok('post-gym save ok', sres2.ok === true);
 
   // ----- 8. reload -> continue -----

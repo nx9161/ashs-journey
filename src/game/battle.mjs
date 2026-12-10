@@ -1489,10 +1489,13 @@ export class BattleScene {
       const rowHtml = (it) => {
         if (it.value === -1) return '<span>' + it.label + '</span>';
         const mv = MOVES[it.move.id];
+        const matchup = mv.cat !== 'status' && mv.power > 0 ? effectiveness(mv.type, SPECIES[this.foe.speciesId].types) : 1;
+        const hint = matchup === 1 ? '' : '<span class="mv-match' + (matchup < 1 ? ' low' : '')
+          + '" title="Type matchup only">' + matchup + '×</span>';
         return '<span class="mvcell"><span class="mvname">' + mv.name + '</span>'
           + typePill(mv.type)
           + '<span class="mvpp">' + it.move.pp + '/' + it.move.maxPp + ' PP</span>'
-          + '<span class="mvpow">' + (mv.power || '—') + ' pw / ' + (mv.acc || '—') + ' ac</span></span>';
+          + '<span class="mvpow">' + (mv.power || '—') + ' pw / ' + (mv.acc || '—') + ' ac</span>' + hint + '</span>';
       };
       g.ui.showMenu('Choose a move', items, (v) => {
         if (v === null || v === -1) { this.toCommand(); return; }
@@ -1500,7 +1503,7 @@ export class BattleScene {
         this.playerAction = { type: 'move', idx: v };
         this.foeAction = this.chooseFoeAction();
         this.beginTurn();
-      }, { battle: true, grid: true, initialIdx: Math.min(this._lastMoveIdx, items.length - 1), rowHtml, menuClass: 'battlewin' });
+      }, { battle: true, grid: true, initialIdx: Math.min(this._lastMoveIdx, items.length - 1), rowHtml, menuClass: 'battlewin movewin' });
     } else if (value === 'bag') {
       // F2: the Frontier supplies the contest — the player's own bag
       // stays closed, EXCEPT the Pyramid run bag (pyramidBag mode),

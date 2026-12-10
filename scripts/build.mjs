@@ -817,6 +817,63 @@ body.desktop.showtouch .controls{display:flex}
 .pwmeter .fill{display:block;height:100%;width:0;background:#C0392B}
 .pwmeter.fair .fill{width:55%;background:#D99A26}
 .pwmeter.strong .fill{width:100%;background:#2FA84F}
+/* Trail Deck: clearer handheld chrome without changing canvas/HUD geometry. */
+:root{--ink:#14262d;--paper:#fffaf0;--frame:#22434a;--frame2:#9ab9b4;--navy:#086460;--sky:#d5efe4;--red:#a13727;--gold:#e8aa53}
+#stage{background:radial-gradient(ellipse at 50% 30%,#204747 0%,#14292f 54%,#0b191f 100%)}
+#game{outline:2px solid #8db6ab;border-radius:4px;background:#112023}
+.dialogue,.menu,.cmdpanel{border-radius:8px;outline-offset:-5px}
+.dialogue{background-image:none;border-left:6px solid #42998b;padding-left:14px}
+.dlg-name{color:#086460}.dlg-text{letter-spacing:normal;-webkit-text-stroke:.35px currentColor}
+.menu-title{color:#f5f8ee;background:#275d59;letter-spacing:.65px}
+.menu-row{border-bottom-color:#d6ded4}
+.menu:not(.syswin) .menu-row.cursor{outline-color:#207d72}
+.cmdpanel{background-image:none}
+.cmdf{border-color:#355e61;border-radius:6px;background:#fffaf0;letter-spacing:.3px}
+.cmdf.cursor{background:#d5efe4}
+.menu.battlewin.movewin{max-height:72%;background-image:none}
+.movewin .menugrid .menu-row:not(.wide){min-height:49px;min-width:0;padding:4px 6px 4px 20px}
+.movewin .mvname{grid-column:1/-1;overflow-wrap:anywhere;white-space:normal}
+.movewin .mvcell{grid-template-columns:minmax(0,1fr) auto;column-gap:4px}
+.movewin .mvcell .tpill{grid-column:1;grid-row:2;justify-self:start;padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.movewin .mvpp{grid-column:2;grid-row:2;justify-self:end;white-space:nowrap}
+.movewin .mvpow{grid-column:1;grid-row:3;justify-self:start}
+.mv-match{grid-column:2;grid-row:3;justify-self:end;font-size:14px;font-weight:bold;color:#174e42;white-space:nowrap}
+.mv-match.low{color:#8a372b}
+.padbtn,.abtn,.sysbtn{background:#173239;border-color:#8db6ab;color:#fffaf0}
+.padbtn:active,.sysbtn:active{background:#347b72}
+.abtn.a-a{background:#0d645d;border-color:#a8dfc8}
+.abtn.a-b{background:#803a35;border-color:#f2ab91}
+.abtn:active,.abtn.a-a:active,.abtn.a-b:active{background:#b46940}
+button:focus-visible{outline:2px solid #e8aa53;outline-offset:2px}
+@media (max-width:560px){.movewin .menugrid .menu-row:not(.wide){min-height:44px}.movewin .mvpp{font-size:14px}.movewin .mvcell .tpill b{display:none}}
+@media (max-width:560px){
+  body:not(.landscape) #hudband{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px;padding-top:max(6px,env(safe-area-inset-top,0px))}
+  body:not(.landscape) #hudband .hudchips{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;min-width:0;max-width:none;gap:4px;margin:0}
+  body:not(.landscape) #hudband .locchip{grid-column:1;grid-row:1;justify-self:start}
+  body:not(.landscape) #hudband .dexchip{grid-column:2;grid-row:1;justify-self:end}
+  body:not(.landscape) #hudband .objchip{grid-column:1/-1;grid-row:2;max-width:none;padding:4px 8px;background-image:none}
+  body:not(.landscape) #hudband .obj-kicker{display:inline;margin-right:5px;letter-spacing:.3px}
+  body:not(.landscape) #hudband .obj-text{display:inline;font-size:14px;-webkit-text-stroke:0;letter-spacing:normal}
+  body:not(.landscape) #hudband .hudstrip{transform:none;max-width:none;width:100%;justify-content:stretch;padding:2px 4px;background-image:none}
+  body:not(.landscape) #hudband .hudbtn{flex:1;width:auto;min-height:44px}
+  body:not(.landscape) #hudband .hudicon{width:20px;height:20px}
+  body:not(.landscape) #hudband .moodpip{width:44px;height:44px;align-self:center}
+  body:not(.landscape) #hudband.nohud .hudchips,body:not(.landscape) #hudband.inbattle .hudchips,body.menu-full:not(.landscape) #hudband .hudchips{display:none}
+  .movewin .menugrid .menu-row.wide{min-height:24px}
+}
+@media (max-width:355px){
+  body:not(.landscape) .controls{column-gap:8px}
+  body:not(.landscape) .dpad{width:132px;height:132px}
+  body:not(.landscape) .padbtn{width:44px;height:44px}
+  body:not(.landscape) .p-up,body:not(.landscape) .p-down{left:44px}
+  body:not(.landscape) .p-left,body:not(.landscape) .p-right{top:44px}
+  body:not(.landscape) .ab{width:150px;height:108px}
+  body:not(.landscape) .abtn{width:47px;height:47px}
+  .movewin .menugrid .menu-row:not(.wide){padding-left:6px}
+  .movewin .menugrid .menu-row .cur{display:none}
+  .movewin .mvcell .tpill{grid-column:1/-1}
+  .movewin .mvpp{grid-column:1;grid-row:3;justify-self:start}
+}
 @media (prefers-reduced-motion: reduce){
   .loginover *,.authcard *,.banner503 *,.syncdot *,.chaptercard *,.panelcard *,.dialogue *,.hudchips *,.toasts *{animation:none!important;transition:none!important}
 }

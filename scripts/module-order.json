@@ -12,6 +12,7 @@
  "assets/sprites/kit-art-data.mjs",
  "assets/sprites/kitacc-data.mjs",
  "src/data/battler-tiers.mjs",
+ "src/data/trail-trainer.mjs",
  "src/engine/art.mjs",
  "src/data/species.mjs",
  "src/data/species2.mjs",

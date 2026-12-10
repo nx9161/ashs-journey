@@ -10,6 +10,7 @@
 // Species / tile kinds WITHOUT authored art fall back to the forge painters —
 // those are documented placeholders, never presented as finished art.
 
+import { TRAIL_FRAMES, TRAIL_PALETTE } from '../data/trail-trainer.mjs';
 import { ART } from '../../assets/sprites/art-data.mjs';
 import { KIT_ART } from '../../assets/sprites/kit-art-data.mjs';
 import { KITACC } from '../../assets/sprites/kitacc-data.mjs';
@@ -179,21 +180,22 @@ export function kitCharFrames(doc, dir, swap, forPlayer) {
 }
 
 export function ashFrames(doc, dir) {
-  // Kit adoption (Phase 1): the player wears the kit character on this
-  // branch. Mode sets (run/bike/surf/fish) have no kit equivalent and
-  // keep the authored Ash sets via ashModeFrames.
-  const kit = kitCharFrames(doc, dir, null, true);
-  if (kit) return kit;
-  // [idle1..4, walk1..6] — 16x32 canvases since Wave 3a (the right-facing
-  // set is authored art of its own, NOT a mirror of the left set — cap
-  // logo, hip strap buckle, bag pocket). Premium+ W3 (AN-3): idle extends
-  // to 4 frames (breath + hair/strap secondary motion) and the walk cycle
-  // to 6 frames/direction with amplified swing (consecutive-frame diff
-  // >=150px on the sprite canvas, measured in the W3 rig).
-  const d = ['down', 'up', 'left', 'right'].includes(dir) ? dir : 'down';
-  const ids = ['idle-1', 'idle-2', 'idle-3', 'idle-4',
-    'walk-1', 'walk-2', 'walk-3', 'walk-4', 'walk-5', 'walk-6'];
-  return ids.map((f) => artCanvas(doc, 'ash-' + d + '-' + f, 1) || artCanvas(doc, 'ash-down-' + f, 1));
+  const d = Object.hasOwn(TRAIL_FRAMES, dir) ? dir : 'down';
+  return TRAIL_FRAMES[d].map((pixels, i) => {
+    const key = 'trail-trainer-' + d + '-' + i;
+    if (!cvCache.has(key)) {
+      const cv = doc.createElement('canvas');
+      cv.width = 16; cv.height = 32;
+      const ctx = cv.getContext('2d');
+      for (let n = 0; n < pixels.length; n++) {
+        if (pixels[n] === '.') continue;
+        ctx.fillStyle = TRAIL_PALETTE[pixels[n]];
+        ctx.fillRect(n % 16, n >> 4, 1, 1);
+      }
+      cvCache.set(key, cv);
+    }
+    return cvCache.get(key);
+  });
 }
 
 // Premium+ W3 (AN-3): mode-specific locomotion sets. Every traversal
@@ -209,7 +211,7 @@ export function ashModeFrames(doc, dir, mode) {
     surf: ['surf-1', 'surf-2'],
     fish: ['fish-cast', 'fish-hold'],
   }[mode] || [];
-  return names.map((f) => artCanvas(doc, 'ash-' + d + '-' + f, 1));
+  return mode === 'run' ? ashFrames(doc, d).slice(4) : names.map((f) => artCanvas(doc, 'ash-' + d + '-' + f, 1, false, TRAIL_PALETTE));
 }
 
 // ---- NPC art selection (Wave 0: explicit art field, not name strings) ----
@@ -4549,10 +4551,10 @@ export function trainerPoseArt(doc, trainer, pose) {
   return artCanvas(doc, base + '-' + pose, 1);
 }
 export function playerPoseArt(doc, pose) {
-  return artCanvas(doc, 'ash-battle-back-' + pose, 1);
+  return artCanvas(doc, 'ash-battle-back-' + pose, 1, false, TRAIL_PALETTE);
 }
 export function playerBattleBackArt(doc) {
-  return artCanvas(doc, 'ash-battle-back', 1);
+  return artCanvas(doc, 'ash-battle-back', 1, false, TRAIL_PALETTE);
 }
 
 // Premium+ W1 (FX-5): per-ball battle sprites — 6 authored 16x16 .pix

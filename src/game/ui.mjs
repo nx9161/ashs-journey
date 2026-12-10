@@ -486,7 +486,7 @@ export class UI {
     // band — Platinum's battle windows are titleless, and the band would
     // push the window up into the ally databox. (Inline style here beats
     // the stylesheet, so the exception must live in this line.)
-    this.menuTitle.style.display = (m.title && m.menuClass !== 'battlewin') ? 'block' : 'none';
+    this.menuTitle.style.display = (m.title && !m.menuClass.split(/\s+/).includes('battlewin')) ? 'block' : 'none';
     // UI v2.4: bag tab strip — one button per pocket; the active pocket's
     // rows show, the rest carry .baghidden (display:none). Pointer users
     // tap tabs; keyboard switches with left/right (see update()).
