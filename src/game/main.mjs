@@ -2,6 +2,7 @@
 // Scene flow: BOOT (legal card) -> TITLE -> INTRO -> OVERWORLD <-> BATTLE.
 // Battle/overworld menus (Bag/Party/Dex/Save/Options) live here as UI states.
 import { Loop } from '../engine/loop.mjs';
+import { attachPlayerShell } from './player-shell.mjs';
 import { Renderer, TILE } from '../engine/render.mjs';
 import { Input, KEYMAP, ACTIONS } from '../engine/input.mjs';
 import { AudioEngine } from '../engine/audio.mjs';
@@ -1153,5 +1154,6 @@ if (typeof window !== 'undefined') {
     const game = new Game(canvas);
     window.__game = game; // __DEBUG__ (stripped from prod bundle by build.mjs)
     game.boot();
+    attachPlayerShell(game);
   });
 }
