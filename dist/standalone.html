@@ -557,6 +557,63 @@ body.desktop.showtouch .controls{display:flex}
 .pwmeter .fill{display:block;height:100%;width:0;background:#C0392B}
 .pwmeter.fair .fill{width:55%;background:#D99A26}
 .pwmeter.strong .fill{width:100%;background:#2FA84F}
+/* Trail Deck: clearer handheld chrome without changing canvas/HUD geometry. */
+:root{--ink:#14262d;--paper:#fffaf0;--frame:#22434a;--frame2:#9ab9b4;--navy:#086460;--sky:#d5efe4;--red:#a13727;--gold:#e8aa53}
+#stage{background:radial-gradient(ellipse at 50% 30%,#204747 0%,#14292f 54%,#0b191f 100%)}
+#game{outline:2px solid #8db6ab;border-radius:4px;background:#112023}
+.dialogue,.menu,.cmdpanel{border-radius:8px;outline-offset:-5px}
+.dialogue{background-image:none;border-left:6px solid #42998b;padding-left:14px}
+.dlg-name{color:#086460}.dlg-text{letter-spacing:normal;-webkit-text-stroke:.35px currentColor}
+.menu-title{color:#f5f8ee;background:#275d59;letter-spacing:.65px}
+.menu-row{border-bottom-color:#d6ded4}
+.menu:not(.syswin) .menu-row.cursor{outline-color:#207d72}
+.cmdpanel{background-image:none}
+.cmdf{border-color:#355e61;border-radius:6px;background:#fffaf0;letter-spacing:.3px}
+.cmdf.cursor{background:#d5efe4}
+.menu.battlewin.movewin{max-height:72%;background-image:none}
+.movewin .menugrid .menu-row:not(.wide){min-height:49px;min-width:0;padding:4px 6px 4px 20px}
+.movewin .mvname{grid-column:1/-1;overflow-wrap:anywhere;white-space:normal}
+.movewin .mvcell{grid-template-columns:minmax(0,1fr) auto;column-gap:4px}
+.movewin .mvcell .tpill{grid-column:1;grid-row:2;justify-self:start;padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.movewin .mvpp{grid-column:2;grid-row:2;justify-self:end;white-space:nowrap}
+.movewin .mvpow{grid-column:1;grid-row:3;justify-self:start}
+.mv-match{grid-column:2;grid-row:3;justify-self:end;font-size:14px;font-weight:bold;color:#174e42;white-space:nowrap}
+.mv-match.low{color:#8a372b}
+.padbtn,.abtn,.sysbtn{background:#173239;border-color:#8db6ab;color:#fffaf0}
+.padbtn:active,.sysbtn:active{background:#347b72}
+.abtn.a-a{background:#0d645d;border-color:#a8dfc8}
+.abtn.a-b{background:#803a35;border-color:#f2ab91}
+.abtn:active,.abtn.a-a:active,.abtn.a-b:active{background:#b46940}
+button:focus-visible{outline:2px solid #e8aa53;outline-offset:2px}
+@media (max-width:560px){.movewin .menugrid .menu-row:not(.wide){min-height:44px}.movewin .mvpp{font-size:14px}.movewin .mvcell .tpill b{display:none}}
+@media (max-width:560px){
+  body:not(.landscape) #hudband{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px;padding-top:max(6px,env(safe-area-inset-top,0px))}
+  body:not(.landscape) #hudband .hudchips{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;min-width:0;max-width:none;gap:4px;margin:0}
+  body:not(.landscape) #hudband .locchip{grid-column:1;grid-row:1;justify-self:start}
+  body:not(.landscape) #hudband .dexchip{grid-column:2;grid-row:1;justify-self:end}
+  body:not(.landscape) #hudband .objchip{grid-column:1/-1;grid-row:2;max-width:none;padding:4px 8px;background-image:none}
+  body:not(.landscape) #hudband .obj-kicker{display:inline;margin-right:5px;letter-spacing:.3px}
+  body:not(.landscape) #hudband .obj-text{display:inline;font-size:14px;-webkit-text-stroke:0;letter-spacing:normal}
+  body:not(.landscape) #hudband .hudstrip{transform:none;max-width:none;width:100%;justify-content:stretch;padding:2px 4px;background-image:none}
+  body:not(.landscape) #hudband .hudbtn{flex:1;width:auto;min-height:44px}
+  body:not(.landscape) #hudband .hudicon{width:20px;height:20px}
+  body:not(.landscape) #hudband .moodpip{width:44px;height:44px;align-self:center}
+  body:not(.landscape) #hudband.nohud .hudchips,body:not(.landscape) #hudband.inbattle .hudchips,body.menu-full:not(.landscape) #hudband .hudchips{display:none}
+  .movewin .menugrid .menu-row.wide{min-height:24px}
+}
+@media (max-width:355px){
+  body:not(.landscape) .controls{column-gap:8px}
+  body:not(.landscape) .dpad{width:132px;height:132px}
+  body:not(.landscape) .padbtn{width:44px;height:44px}
+  body:not(.landscape) .p-up,body:not(.landscape) .p-down{left:44px}
+  body:not(.landscape) .p-left,body:not(.landscape) .p-right{top:44px}
+  body:not(.landscape) .ab{width:150px;height:108px}
+  body:not(.landscape) .abtn{width:47px;height:47px}
+  .movewin .menugrid .menu-row:not(.wide){padding-left:6px}
+  .movewin .menugrid .menu-row .cur{display:none}
+  .movewin .mvcell .tpill{grid-column:1/-1}
+  .movewin .mvpp{grid-column:1;grid-row:3;justify-self:start}
+}
 @media (prefers-reduced-motion: reduce){
   .loginover *,.authcard *,.banner503 *,.syncdot *,.chaptercard *,.panelcard *,.dialogue *,.hudchips *,.toasts *{animation:none!important;transition:none!important}
 }
@@ -135919,6 +135976,12 @@ function battlerTierFor(speciesId) { return BATTLER_TIERS[speciesId] || 'M'; }
 function battlerDrawSize(speciesId) { return TIER_DRAW_SIZES[battlerTierFor(speciesId)]; }
 
 
+// ---- src/data/trail-trainer.mjs ----
+// Generated by scripts/build-trail-trainer.mjs. Edit assets/models/kian-trail-trainer.bbmodel.
+const TRAIL_PALETTE = {"O":"#172633","K":"#df7042","k":"#a74736","W":"#ffc576","w":"#d58949","S":"#efb67e","s":"#bd7b55","H":"#372533","h":"#6c413c","d":"#352b38","J":"#1d8a8b","j":"#53b4a4","B":"#17515f","T":"#f3d7a7","R":"#bd874e","r":"#7b513a","G":"#a4633e","g":"#714637","P":"#465677","p":"#29374e","F":"#f4e6c7","Y":"#ffcf66"};
+const TRAIL_FRAMES = {"down":["....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKWWWWKKKO....OKKKWWWWKKKO....OkkkkkkkkkkO....OkkkkkkkkkkO....OHSOSSSSOSHO....OHSOSSSSOSHO....OHSSSsssSSHO....OHSSSsssSSHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKKkkKKKKOBO..OBOJJkkJJJJOBO..OBOJJkkJJYJOBO..OBOJJkkJJJJOBO..OBOJJJJJJJJOBO..OSSJJJJJJJJSSO..OSSOOOOOOOOSSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO......OFFFOOFFFO.......OOO..OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKWWWWKKKO....OKKKWWWWKKKO....OkkkkkkkkkkO....OkkkkkkkkkkO....OHSOSSSSOSHO....OHSOSSSSOSHO....OHSSSsssSSHO....OHSSSsssSSHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKKkkKKKKOBO..OBOJJkkJJJJOBO..OBOJJkkJJYJOBO..OBOJJkkJJJJOBO..OBOJJJJJJJJOBO..OSSJJJJJJJJSSO..OSSOOOOOOOOSSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO......OFFFOOFFFO.......OOO..OOO....","....................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKWWWWKKKO....OKKKWWWWKKKO....OkkkkkkkkkkO....OkkkkkkkkkkO....OHSOSSSSOSHO....OHSOSSSSOSHO....OHSSSsssSSHO....OHSSSsssSSHO....OOOOOOOOOOOO.....OOOOOOOOOO.....OOKKKKKKKKOO...OBOKKkkKKKKOBO..OBOJJkkJJJJOBO..OBOJJkkJJYJOBO..OBOJJkkJJJJOBO..OBOJJJJJJJJOBO..OSSJJJJJJJJSSO..OSSOOOOOOOOSSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO......OFFFOOFFFO.......OOO..OOO....","....................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKWWWWKKKO....OKKKWWWWKKKO....OkkkkkkkkkkO....OkkkkkkkkkkO....OHSOSSSSOSHO....OHSOSSSSOSHO....OHSSSsssSSHO....OHSSSsssSSHO....OOOOOOOOOOOO.....OOOOOOOOOO.....OOKKKKKKKKOO...OBOKKkkKKKKOBO..OBOJJkkJJJJOBO..OBOJJkkJJYJOBO..OBOJJkkJJJJOBO..OBOJJJJJJJJOBO..OSSJJJJJJJJSSO..OSSOOOOOOOOSSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO......OFFFOOFFFO.......OOO..OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKWWWWKKKO....OKKKWWWWKKKO....OkkkkkkkkkkO....OkkkkkkkkkkO....OHSOSSSSOSHO....OHSOSSSSOSHO....OHSSSsssSSHO....OHSSSsssSSHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKKkkKKKKOBO..OBOJJkkJJJJOBO..OBOJJkkJJYJOBO..OBOJJkkJJJJOBO..OBOJJJJJJJJOBO..OSSJJJJJJJJSSO..OSSOOOOOOOOSSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO......OFFFOOFFFO.......OOO..OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKWWWWKKKO....OKKKWWWWKKKO....OkkkkkkkkkkO....OkkkkkkkkkkO....OHSOSSSSOSHO....OHSOSSSSOSHO....OHSSSsssSSHO....OHSSSsssSSHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKKkkKKKKOBO..OBOJJkkJJJJOBO..OBOJJkkJJYJOBO..OBOJJkkJJJJOBO..OBOJJJJJJJJOBO..OSSJJJJJJJJSSO..OSSOOOOOOOOSSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOOOOO......OOOOOOFFFO......OFFFOOOOOO.......OOO.........","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKWWWWKKKO....OKKKWWWWKKKO....OkkkkkkkkkkO....OkkkkkkkkkkO....OHSOSSSSOSHO....OHSOSSSSOSHO....OHSSSsssSSHO....OHSSSsssSSHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKKkkKKKKOBO..OBOJJkkJJJJOBO..OBOJJkkJJYJOBO..OBOJJkkJJJJOBO..OBOJJJJJJJJOBO..OSSJJJJJJJJSSO..OSSOOOOOOOOSSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOOOOO......OOOOOOFFFO......OFFFOOOOOO.......OOO.........","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKWWWWKKKO....OKKKWWWWKKKO....OkkkkkkkkkkO....OkkkkkkkkkkO....OHSOSSSSOSHO....OHSOSSSSOSHO....OHSSSsssSSHO....OHSSSsssSSHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKKkkKKKKOBO..OBOJJkkJJJJOBO..OBOJJkkJJYJOBO..OBOJJkkJJJJOBO..OBOJJJJJJJJOBO..OSSJJJJJJJJSSO..OSSOOOOOOOOSSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO......OFFFOOFFFO.......OOO..OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKWWWWKKKO....OKKKWWWWKKKO....OkkkkkkkkkkO....OkkkkkkkkkkO....OHSOSSSSOSHO....OHSOSSSSOSHO....OHSSSsssSSHO....OHSSSsssSSHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKKkkKKKKOBO..OBOJJkkJJJJOBO..OBOJJkkJJYJOBO..OBOJJkkJJJJOBO..OBOJJJJJJJJOBO..OSSJJJJJJJJSSO..OSSOOOOOOOOSSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OOOOOOPPPO......OFFFOOOOOO......OOOOOOFFFO............OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKWWWWKKKO....OKKKWWWWKKKO....OkkkkkkkkkkO....OkkkkkkkkkkO....OHSOSSSSOSHO....OHSOSSSSOSHO....OHSSSsssSSHO....OHSSSsssSSHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKKkkKKKKOBO..OBOJJkkJJJJOBO..OBOJJkkJJYJOBO..OBOJJkkJJJJOBO..OBOJJJJJJJJOBO..OSSJJJJJJJJSSO..OSSOOOOOOOOSSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OOOOOOPPPO......OFFFOOOOOO......OOOOOOFFFO............OOO...."],"up":["....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKKKKKKKKO....OKKKKKKKKKKO....OKKKKKKKKKKO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKGGGGGGKOBO..OBOJRRRRRRJOBO..OBOJRRRRRRJOBO..OBOJGGYYGGJOBO..OBOJGGGGGGJOBO..OSOJGGGGGGJOSO..OSOOOOOOOOOOSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO.......OOO..OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKKKKKKKKO....OKKKKKKKKKKO....OKKKKKKKKKKO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKGGGGGGKOBO..OBOJRRRRRRJOBO..OBOJRRRRRRJOBO..OBOJGGYYGGJOBO..OBOJGGGGGGJOBO..OSOJGGGGGGJOSO..OSOOOOOOOOOOSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO.......OOO..OOO....","....................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKKKKKKKKO....OKKKKKKKKKKO....OKKKKKKKKKKO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OOOOOOOOOOOO.....OOOOOOOOOO.....OOKKKKKKKKOO...OBOKGGGGGGKOBO..OBOJRRRRRRJOBO..OBOJRRRRRRJOBO..OBOJGGYYGGJOBO..OBOJGGGGGGJOBO..OSOJGGGGGGJOSO..OSOOOOOOOOOOSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO.......OOO..OOO....","....................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKKKKKKKKO....OKKKKKKKKKKO....OKKKKKKKKKKO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OOOOOOOOOOOO.....OOOOOOOOOO.....OOKKKKKKKKOO...OBOKGGGGGGKOBO..OBOJRRRRRRJOBO..OBOJRRRRRRJOBO..OBOJGGYYGGJOBO..OBOJGGGGGGJOBO..OSOJGGGGGGJOSO..OSOOOOOOOOOOSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO.......OOO..OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKKKKKKKKO....OKKKKKKKKKKO....OKKKKKKKKKKO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKGGGGGGKOBO..OBOJRRRRRRJOBO..OBOJRRRRRRJOBO..OBOJGGYYGGJOBO..OBOJGGGGGGJOBO..OSOJGGGGGGJOSO..OSOOOOOOOOOOSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO.......OOO..OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKKKKKKKKO....OKKKKKKKKKKO....OKKKKKKKKKKO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKGGGGGGKOBO..OBOJRRRRRRJOBO..OBOJRRRRRRJOBO..OBOJGGYYGGJOBO..OBOJGGGGGGJOBO..OSOJGGGGGGJOSO..OSOOOOOOOOOOSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOPPPO......OOOOOOOOOO............OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKKKKKKKKO....OKKKKKKKKKKO....OKKKKKKKKKKO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKGGGGGGKOBO..OBOJRRRRRRJOBO..OBOJRRRRRRJOBO..OBOJGGYYGGJOBO..OBOJGGGGGGJOBO..OSOJGGGGGGJOSO..OSOOOOOOOOOOSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOPPPO......OOOOOOOOOO............OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKKKKKKKKO....OKKKKKKKKKKO....OKKKKKKKKKKO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKGGGGGGKOBO..OBOJRRRRRRJOBO..OBOJRRRRRRJOBO..OBOJGGYYGGJOBO..OBOJGGGGGGJOBO..OSOJGGGGGGJOSO..OSOOOOOOOOOOSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OOOOOOOOOO.......OOO..OOO....","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKKKKKKKKO....OKKKKKKKKKKO....OKKKKKKKKKKO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKGGGGGGKOBO..OBOJRRRRRRJOBO..OBOJRRRRRRJOBO..OBOJGGYYGGJOBO..OBOJGGGGGGJOBO..OSOJGGGGGGJOSO..OSOOOOOOOOOOSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OPPPOOOOOO......OOOOOOOOOO.......OOO.........","....................................................................................................OOOOOOOO.......OKKKKKKKKO.....OKKKKKKKKKKO....OKKKKKKKKKKO....OKKKKKKKKKKO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OHHHHHHHHHHO....OOOOOOOOOOOO....OOKKKKKKKKOO...OBOKGGGGGGKOBO..OBOJRRRRRRJOBO..OBOJRRRRRRJOBO..OBOJGGYYGGJOBO..OBOJGGGGGGJOBO..OSOJGGGGGGJOSO..OSOOOOOOOOOOSO...OOPPPOOPPPOO.....OPPPOOPPPO......OPPPOOPPPO......OPPPOOPPPO......OPPPOOOOOO......OOOOOOOOOO.......OOO........."],"left":["....................................................................................................OOOOOOO........OKKKKKKKOO.....OKKKKKKKKKWO....OKKKKKKKKKWOO...OKKKKKKKKKkkkO..OHHHHHHHkkkkkO..OHHHHHHHHHSOO...OHHHHHHHHHSOO...OHHHHHHHHHSsO...OHHHHHHHHHSsO....OOOOOOOOOOO.....OOOOOOOOKKO....OGGOBBBBOKKO...ORGGOBBBBOJkO...ORGGOBBBBOJkO...OYGGOBBBBOJkO....OGGOBBBBOJO.....OGGOSSSSSJO......OOOSSSSSO.........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPOO.........OOOOOFFO.........OOOOO.....","....................................................................................................OOOOOOO........OKKKKKKKOO.....OKKKKKKKKKWO....OKKKKKKKKKWOO...OKKKKKKKKKkkkO..OHHHHHHHkkkkkO..OHHHHHHHHHSOO...OHHHHHHHHHSOO...OHHHHHHHHHSsO...OHHHHHHHHHSsO....OOOOOOOOOOO.....OOOOOOOOKKO....OGGOBBBBOKKO...ORGGOBBBBOJkO...ORGGOBBBBOJkO...OYGGOBBBBOJkO....OGGOBBBBOJO.....OGGOSSSSSJO......OOOSSSSSO.........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPOO.........OOOOOFFO.........OOOOO.....","....................................................................................OOOOOOO........OKKKKKKKOO.....OKKKKKKKKKWO....OKKKKKKKKKWOO...OKKKKKKKKKkkkO..OHHHHHHHkkkkkO..OHHHHHHHHHSOO...OHHHHHHHHHSOO...OHHHHHHHHHSsO...OHHHHHHHHHSsO....OOOOOOOOOOO......OOOOOOOOO......OOOOOOOOKKO....OGGOBBBBOKKO...ORGGOBBBBOJkO...ORGGOBBBBOJkO...OYGGOBBBBOJkO....OGGOBBBBOJO.....OGGOSSSSSJO......OOOSSSSSO.........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPOO.........OOOOOFFO.........OOOOO.....","....................................................................................OOOOOOO........OKKKKKKKOO.....OKKKKKKKKKWO....OKKKKKKKKKWOO...OKKKKKKKKKkkkO..OHHHHHHHkkkkkO..OHHHHHHHHHSOO...OHHHHHHHHHSOO...OHHHHHHHHHSsO...OHHHHHHHHHSsO....OOOOOOOOOOO......OOOOOOOOO......OOOOOOOOKKO....OGGOBBBBOKKO...ORGGOBBBBOJkO...ORGGOBBBBOJkO...OYGGOBBBBOJkO....OGGOBBBBOJO.....OGGOSSSSSJO......OOOSSSSSO.........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPOO.........OOOOOFFO.........OOOOO.....","....................................................................................................OOOOOOO........OKKKKKKKOO.....OKKKKKKKKKWO....OKKKKKKKKKWOO...OKKKKKKKKKkkkO..OHHHHHHHkkkkkO..OHHHHHHHHHSOO...OHHHHHHHHHSOO...OHHHHHHHHHSsO...OHHHHHHHHHSsO....OOOOOOOOOOO.....OOOOOOOOKKO....OGGOBBBBOKKO...ORGGOBBBBOJkO...ORGGOBBBBOJkO...OYGGOBBBBOJkO....OGGOBBBBOJO.....OGGOSSSSSJO......OOOSSSSSO.........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPOO.........OOOOOFFO.........OOOOO.....","....................................................................................................OOOOOOO........OKKKKKKKOO.....OKKKKKKKKKWO....OKKKKKKKKKWOO...OKKKKKKKKKkkkO..OHHHHHHHkkkkkO..OHHHHHHHHHSOO...OHHHHHHHHHSOO...OHHHHHHHHHSsO...OHHHHHHHHHSsO....OOOOOOOOOOO.....OOOOOOOOKKO....OGGOBBBBOKKO...ORGGOBBBBOJkO...ORGGOBBBBOJkO...OYGGOBBBBOJkO....OGGOBBBBOJO.....OGGOSSSSSJO......OOOSSSSSO.........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPOO.........OPPPPOFO........OOOOOFFO.........OOOOO.....","....................................................................................................OOOOOOO........OKKKKKKKOO.....OKKKKKKKKKWO....OKKKKKKKKKWOO...OKKKKKKKKKkkkO..OHHHHHHHkkkkkO..OHHHHHHHHHSOO...OHHHHHHHHHSOO...OHHHHHHHHHSsO...OHHHHHHHHHSsO....OOOOOOOOOOO.....OOOOOOOOKKO....OGGOBBBBOKKO...ORGGOBBBBOJkO...ORGGOBBBBOJkO...OYGGOBBBBOJkO....OGGOBBBBOJO.....OGGOSSSSSJO......OOOSSSSSO.........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPOO.........OPPPPOFO........OOOOOFFO.........OOOOO.....","....................................................................................................OOOOOOO........OKKKKKKKOO.....OKKKKKKKKKWO....OKKKKKKKKKWOO...OKKKKKKKKKkkkO..OHHHHHHHkkkkkO..OHHHHHHHHHSOO...OHHHHHHHHHSOO...OHHHHHHHHHSsO...OHHHHHHHHHSsO....OOOOOOOOOOO.....OOOOOOOOKKO....OGGOBBBBOKKO...ORGGOBBBBOJkO...ORGGOBBBBOJkO...OYGGOBBBBOJkO....OGGOBBBBOJO.....OGGOSSSSSJO......OOOSSSSSO.........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPOO.........OOOOOFFO.........OOOOO.....","....................................................................................................OOOOOOO........OKKKKKKKOO.....OKKKKKKKKKWO....OKKKKKKKKKWOO...OKKKKKKKKKkkkO..OHHHHHHHkkkkkO..OHHHHHHHHHSOO...OHHHHHHHHHSOO...OHHHHHHHHHSsO...OHHHHHHHHHSsO....OOOOOOOOOOO.....OOOOOOOOKKO....OGGOBBBBOKKO...ORGGOBBBBOJkO...ORGGOBBBBOJkO...OYGGOBBBBOJkO....OGGOBBBBOJO.....OGGOSSSSSJO......OOOSSSSSO.........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPOO.........OOOOOFFO........OOOOOOFO.........OOOOO.....","....................................................................................................OOOOOOO........OKKKKKKKOO.....OKKKKKKKKKWO....OKKKKKKKKKWOO...OKKKKKKKKKkkkO..OHHHHHHHkkkkkO..OHHHHHHHHHSOO...OHHHHHHHHHSOO...OHHHHHHHHHSsO...OHHHHHHHHHSsO....OOOOOOOOOOO.....OOOOOOOOKKO....OGGOBBBBOKKO...ORGGOBBBBOJkO...ORGGOBBBBOJkO...OYGGOBBBBOJkO....OGGOBBBBOJO.....OGGOSSSSSJO......OOOSSSSSO.........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPOO.........OOOOOFFO........OOOOOOFO.........OOOOO....."],"right":[".....................................................................................................OOOOOOO.......OOKKKKKKKO.....OWKKKKKKKKKO...OOWKKKKKKKKKO..OkkkKKKKKKKKKO..OkkkkkHHHHHHHO...OOSHHHHHHHHHO...OOSHHHHHHHHHO...OsSHHHHHHHHHO...OsSHHHHHHHHHO....OOOOOOOOOOO.....OKKOOOOOOOO.....OKKOBBBBOGGO....OkJOBBBBOGGRO...OYJOBBBBOGGRO...OkJOBBBBOGGYO....OJOBBBBOGGO.....OJSSSSSOGGO......OSSSSSOOO........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO.........OOPPPPO........OFFOOOOO..........OOOOO......",".....................................................................................................OOOOOOO.......OOKKKKKKKO.....OWKKKKKKKKKO...OOWKKKKKKKKKO..OkkkKKKKKKKKKO..OkkkkkHHHHHHHO...OOSHHHHHHHHHO...OOSHHHHHHHHHO...OsSHHHHHHHHHO...OsSHHHHHHHHHO....OOOOOOOOOOO.....OKKOOOOOOOO.....OKKOBBBBOGGO....OkJOBBBBOGGRO...OYJOBBBBOGGRO...OkJOBBBBOGGYO....OJOBBBBOGGO.....OJSSSSSOGGO......OSSSSSOOO........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO.........OOPPPPO........OFFOOOOO..........OOOOO......",".....................................................................................OOOOOOO.......OOKKKKKKKO.....OWKKKKKKKKKO...OOWKKKKKKKKKO..OkkkKKKKKKKKKO..OkkkkkHHHHHHHO...OOSHHHHHHHHHO...OOSHHHHHHHHHO...OsSHHHHHHHHHO...OsSHHHHHHHHHO....OOOOOOOOOOO......OOOOOOOOO......OKKOOOOOOOO.....OKKOBBBBOGGO....OkJOBBBBOGGRO...OYJOBBBBOGGRO...OkJOBBBBOGGYO....OJOBBBBOGGO.....OJSSSSSOGGO......OSSSSSOOO........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO.........OOPPPPO........OFFOOOOO..........OOOOO......",".....................................................................................OOOOOOO.......OOKKKKKKKO.....OWKKKKKKKKKO...OOWKKKKKKKKKO..OkkkKKKKKKKKKO..OkkkkkHHHHHHHO...OOSHHHHHHHHHO...OOSHHHHHHHHHO...OsSHHHHHHHHHO...OsSHHHHHHHHHO....OOOOOOOOOOO......OOOOOOOOO......OKKOOOOOOOO.....OKKOBBBBOGGO....OkJOBBBBOGGRO...OYJOBBBBOGGRO...OkJOBBBBOGGYO....OJOBBBBOGGO.....OJSSSSSOGGO......OSSSSSOOO........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO.........OOPPPPO........OFFOOOOO..........OOOOO......",".....................................................................................................OOOOOOO.......OOKKKKKKKO.....OWKKKKKKKKKO...OOWKKKKKKKKKO..OkkkKKKKKKKKKO..OkkkkkHHHHHHHO...OOSHHHHHHHHHO...OOSHHHHHHHHHO...OsSHHHHHHHHHO...OsSHHHHHHHHHO....OOOOOOOOOOO.....OKKOOOOOOOO.....OKKOBBBBOGGO....OkJOBBBBOGGRO...OYJOBBBBOGGRO...OkJOBBBBOGGYO....OJOBBBBOGGO.....OJSSSSSOGGO......OSSSSSOOO........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO.........OOPPPPO........OFFOOOOO..........OOOOO......",".....................................................................................................OOOOOOO.......OOKKKKKKKO.....OWKKKKKKKKKO...OOWKKKKKKKKKO..OkkkKKKKKKKKKO..OkkkkkHHHHHHHO...OOSHHHHHHHHHO...OOSHHHHHHHHHO...OsSHHHHHHHHHO...OsSHHHHHHHHHO....OOOOOOOOOOO.....OKKOOOOOOOO.....OKKOBBBBOGGO....OkJOBBBBOGGRO...OYJOBBBBOGGRO...OkJOBBBBOGGYO....OJOBBBBOGGO.....OJSSSSSOGGO......OSSSSSOOO........OPPPPO..........OPPPPO..........OPPPPO.........OOPPPPO........OFFOOOOO........OFOOOOOO..........OOOOO......",".....................................................................................................OOOOOOO.......OOKKKKKKKO.....OWKKKKKKKKKO...OOWKKKKKKKKKO..OkkkKKKKKKKKKO..OkkkkkHHHHHHHO...OOSHHHHHHHHHO...OOSHHHHHHHHHO...OsSHHHHHHHHHO...OsSHHHHHHHHHO....OOOOOOOOOOO.....OKKOOOOOOOO.....OKKOBBBBOGGO....OkJOBBBBOGGRO...OYJOBBBBOGGRO...OkJOBBBBOGGYO....OJOBBBBOGGO.....OJSSSSSOGGO......OSSSSSOOO........OPPPPO..........OPPPPO..........OPPPPO.........OOPPPPO........OFFOOOOO........OFOOOOOO..........OOOOO......",".....................................................................................................OOOOOOO.......OOKKKKKKKO.....OWKKKKKKKKKO...OOWKKKKKKKKKO..OkkkKKKKKKKKKO..OkkkkkHHHHHHHO...OOSHHHHHHHHHO...OOSHHHHHHHHHO...OsSHHHHHHHHHO...OsSHHHHHHHHHO....OOOOOOOOOOO.....OKKOOOOOOOO.....OKKOBBBBOGGO....OkJOBBBBOGGRO...OYJOBBBBOGGRO...OkJOBBBBOGGYO....OJOBBBBOGGO.....OJSSSSSOGGO......OSSSSSOOO........OPPPPO..........OPPPPO..........OPPPPO..........OPPPPO.........OOPPPPO........OFFOOOOO..........OOOOO......",".....................................................................................................OOOOOOO.......OOKKKKKKKO.....OWKKKKKKKKKO...OOWKKKKKKKKKO..OkkkKKKKKKKKKO..OkkkkkHHHHHHHO...OOSHHHHHHHHHO...OOSHHHHHHHHHO...OsSHHHHHHHHHO...OsSHHHHHHHHHO....OOOOOOOOOOO.....OKKOOOOOOOO.....OKKOBBBBOGGO....OkJOBBBBOGGRO...OYJOBBBBOGGRO...OkJOBBBBOGGYO....OJOBBBBOGGO.....OJSSSSSOGGO......OSSSSSOOO........OPPPPO..........OPPPPO..........OPPPPO.........OOPPPPO........OFOPPPPO........OFFOOOOO..........OOOOO......",".....................................................................................................OOOOOOO.......OOKKKKKKKO.....OWKKKKKKKKKO...OOWKKKKKKKKKO..OkkkKKKKKKKKKO..OkkkkkHHHHHHHO...OOSHHHHHHHHHO...OOSHHHHHHHHHO...OsSHHHHHHHHHO...OsSHHHHHHHHHO....OOOOOOOOOOO.....OKKOOOOOOOO.....OKKOBBBBOGGO....OkJOBBBBOGGRO...OYJOBBBBOGGRO...OkJOBBBBOGGYO....OJOBBBBOGGO.....OJSSSSSOGGO......OSSSSSOOO........OPPPPO..........OPPPPO..........OPPPPO.........OOPPPPO........OFOPPPPO........OFFOOOOO..........OOOOO......"]};
+
+
 // ---- src/engine/art.mjs ----
 // art.mjs — hand-authored pixel-art wiring (Phase 4 Wave 3, Game Producer).
 // Replaces the SpriteForge placeholder calls with real ART data per
@@ -136095,21 +136158,22 @@ function kitCharFrames(doc, dir, swap, forPlayer) {
 }
 
 function ashFrames(doc, dir) {
-  // Kit adoption (Phase 1): the player wears the kit character on this
-  // branch. Mode sets (run/bike/surf/fish) have no kit equivalent and
-  // keep the authored Ash sets via ashModeFrames.
-  const kit = kitCharFrames(doc, dir, null, true);
-  if (kit) return kit;
-  // [idle1..4, walk1..6] — 16x32 canvases since Wave 3a (the right-facing
-  // set is authored art of its own, NOT a mirror of the left set — cap
-  // logo, hip strap buckle, bag pocket). Premium+ W3 (AN-3): idle extends
-  // to 4 frames (breath + hair/strap secondary motion) and the walk cycle
-  // to 6 frames/direction with amplified swing (consecutive-frame diff
-  // >=150px on the sprite canvas, measured in the W3 rig).
-  const d = ['down', 'up', 'left', 'right'].includes(dir) ? dir : 'down';
-  const ids = ['idle-1', 'idle-2', 'idle-3', 'idle-4',
-    'walk-1', 'walk-2', 'walk-3', 'walk-4', 'walk-5', 'walk-6'];
-  return ids.map((f) => artCanvas(doc, 'ash-' + d + '-' + f, 1) || artCanvas(doc, 'ash-down-' + f, 1));
+  const d = Object.hasOwn(TRAIL_FRAMES, dir) ? dir : 'down';
+  return TRAIL_FRAMES[d].map((pixels, i) => {
+    const key = 'trail-trainer-' + d + '-' + i;
+    if (!cvCache.has(key)) {
+      const cv = doc.createElement('canvas');
+      cv.width = 16; cv.height = 32;
+      const ctx = cv.getContext('2d');
+      for (let n = 0; n < pixels.length; n++) {
+        if (pixels[n] === '.') continue;
+        ctx.fillStyle = TRAIL_PALETTE[pixels[n]];
+        ctx.fillRect(n % 16, n >> 4, 1, 1);
+      }
+      cvCache.set(key, cv);
+    }
+    return cvCache.get(key);
+  });
 }
 
 // Premium+ W3 (AN-3): mode-specific locomotion sets. Every traversal
@@ -136125,7 +136189,7 @@ function ashModeFrames(doc, dir, mode) {
     surf: ['surf-1', 'surf-2'],
     fish: ['fish-cast', 'fish-hold'],
   }[mode] || [];
-  return names.map((f) => artCanvas(doc, 'ash-' + d + '-' + f, 1));
+  return mode === 'run' ? ashFrames(doc, d).slice(4) : names.map((f) => artCanvas(doc, 'ash-' + d + '-' + f, 1, false, TRAIL_PALETTE));
 }
 
 // ---- NPC art selection (Wave 0: explicit art field, not name strings) ----
@@ -140465,10 +140529,10 @@ function trainerPoseArt(doc, trainer, pose) {
   return artCanvas(doc, base + '-' + pose, 1);
 }
 function playerPoseArt(doc, pose) {
-  return artCanvas(doc, 'ash-battle-back-' + pose, 1);
+  return artCanvas(doc, 'ash-battle-back-' + pose, 1, false, TRAIL_PALETTE);
 }
 function playerBattleBackArt(doc) {
-  return artCanvas(doc, 'ash-battle-back', 1);
+  return artCanvas(doc, 'ash-battle-back', 1, false, TRAIL_PALETTE);
 }
 
 // Premium+ W1 (FX-5): per-ball battle sprites — 6 authored 16x16 .pix
@@ -194309,7 +194373,7 @@ class UI {
     // band — Platinum's battle windows are titleless, and the band would
     // push the window up into the ally databox. (Inline style here beats
     // the stylesheet, so the exception must live in this line.)
-    this.menuTitle.style.display = (m.title && m.menuClass !== 'battlewin') ? 'block' : 'none';
+    this.menuTitle.style.display = (m.title && !m.menuClass.split(/\s+/).includes('battlewin')) ? 'block' : 'none';
     // UI v2.4: bag tab strip — one button per pocket; the active pocket's
     // rows show, the rest carry .baghidden (display:none). Pointer users
     // tap tabs; keyboard switches with left/right (see update()).
@@ -198101,10 +198165,13 @@ class BattleScene {
       const rowHtml = (it) => {
         if (it.value === -1) return '<span>' + it.label + '</span>';
         const mv = MOVES[it.move.id];
+        const matchup = mv.cat !== 'status' && mv.power > 0 ? effectiveness(mv.type, SPECIES[this.foe.speciesId].types) : 1;
+        const hint = matchup === 1 ? '' : '<span class="mv-match' + (matchup < 1 ? ' low' : '')
+          + '" title="Type matchup only">' + matchup + '×</span>';
         return '<span class="mvcell"><span class="mvname">' + mv.name + '</span>'
           + typePill(mv.type)
           + '<span class="mvpp">' + it.move.pp + '/' + it.move.maxPp + ' PP</span>'
-          + '<span class="mvpow">' + (mv.power || '—') + ' pw / ' + (mv.acc || '—') + ' ac</span></span>';
+          + '<span class="mvpow">' + (mv.power || '—') + ' pw / ' + (mv.acc || '—') + ' ac</span>' + hint + '</span>';
       };
       g.ui.showMenu('Choose a move', items, (v) => {
         if (v === null || v === -1) { this.toCommand(); return; }
@@ -198112,7 +198179,7 @@ class BattleScene {
         this.playerAction = { type: 'move', idx: v };
         this.foeAction = this.chooseFoeAction();
         this.beginTurn();
-      }, { battle: true, grid: true, initialIdx: Math.min(this._lastMoveIdx, items.length - 1), rowHtml, menuClass: 'battlewin' });
+      }, { battle: true, grid: true, initialIdx: Math.min(this._lastMoveIdx, items.length - 1), rowHtml, menuClass: 'battlewin movewin' });
     } else if (value === 'bag') {
       // F2: the Frontier supplies the contest — the player's own bag
       // stays closed, EXCEPT the Pyramid run bag (pyramidBag mode),
@@ -214001,6 +214068,6 @@ if (typeof Game !== 'undefined') Object.assign(Game.prototype, {
 });
 
 </script>
-<!-- contentHash:14369970c07042590d6523b5a74281a7c9db67c996c932e25cc634cd1f14c004 -->
+<!-- contentHash:1c3003332abc02c0292457513433285a10314b4a17a9fdbbc42eaf42c1ade622 -->
 </body>
 </html>
