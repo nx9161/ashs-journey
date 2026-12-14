@@ -22,6 +22,12 @@ Free to play. No account, no downloads, no ads, and no in-game purchases. The ga
 - **Built for phone and desktop** — touch controls on mobile, full keyboard play on desktop, and an in-game options menu (text speed, battle style, difficulty, control remapping, and more)
 - **Private by design** — no analytics, no tracking, and no network calls in the playable build
 
+## Screenshots
+
+| Dawnwick | Route 1 |
+| --- | --- |
+| ![Dawnwick](launch/screenshots/desktop-3-dawnwick.png) | ![Route 1](launch/screenshots/desktop-4-route-1.png) |
+
 ## Controls
 
 | Action | Keyboard |
@@ -50,7 +56,8 @@ Kian's Journey is a single-author project built with vanilla JavaScript, the Can
 Requires Node.js only — the game build has **zero npm dependencies**.
 
 ```sh
-node scripts/build.mjs            # emits dist/standalone.html + personal/
+node scripts/build.mjs            # release build: emits dist/standalone.html + personal/
+node scripts/build.mjs --dev      # development build: keeps the debug Cheat Terminal
 node scripts/verify-slice.mjs     # headless playthrough: boot → catch → badge → save
 node tests/run-checks.mjs         # full check fleet
 ```
