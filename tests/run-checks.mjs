@@ -70,7 +70,7 @@ const GROUPS = {
     S('audit-warp-landings.mjs'), S('audit-hm-grants.mjs'),
     S('audit-encounter-tables.mjs'), S('audit-npc-placement.mjs'),
     S('audit-item-sources.mjs'), S('audit-save-slot-calls.mjs'),
-    S('verify-slice.mjs'), S('audit-species-count.mjs'),
+    S('verify-slice.mjs'), S('audit-species-count.mjs'), S('audit-internal-names.mjs'),
   ],
   // Known-red at the W2 baseline (counts in checks.yml). They RUN on every
   // push so their state is never silent again, but they do not block.
