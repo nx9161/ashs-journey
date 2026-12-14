@@ -625,7 +625,7 @@ const qaDriver = `
   // ============ S6: malformed-save fuzz corpus ============
   var g6 = mkGame(6001);
   g6.state.party.push(makeMon('pidgey', 5, SPECIES, MOVES));
-  g6.saveGame(true);
+  g6.saveGame(true, 'manual');
   var validJson = globalThis.localStorage.getItem(SAVE_KEY);
   function mutate(fn) { var o = JSON.parse(validJson); fn(o); return JSON.stringify(o); }
   var mon0 = { speciesId: 'pidgey', level: 5, xp: 100, moves: [{id:'tackle',pp:35,maxPp:35}], status: null, stages: {atk:0,def:0,spa:0,spd:0,spe:0} };
