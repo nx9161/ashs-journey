@@ -106,6 +106,7 @@ function transform(src, file, opts) {
   const out = [];
   let inImport = false;
   let authDepth = 0;
+  let cheatDepth = 0;
   for (const line of lines) {
     if (line.includes('__DEBUG__')) continue; // compile-time feature strip
     if (line.includes('__AUTH_BEGIN__')) {
@@ -120,6 +121,11 @@ function transform(src, file, opts) {
       continue;
     }
     if (stripAuth && authDepth > 0) continue; // inside a stripped auth block
+    // Release builds drop the debug Cheat Terminal (shipped editions only; --dev keeps it).
+    if (line.includes('__CHEAT_BEGIN__')) { if (!opts.cheat) cheatDepth++; else out.push(line); continue; }
+    if (line.includes('__CHEAT_END__')) { if (!opts.cheat) { cheatDepth--; if (cheatDepth < 0) throw new Error('unbalanced __CHEAT_END__ in ' + file); } else out.push(line); continue; }
+    if (cheatDepth > 0) continue;
+    if (!opts.cheat && /^\s*\/\/.*cheat/i.test(line)) continue; // release: no debug-terminal comments either
     if (inImport) {
       if (line.includes(';')) inImport = false;
       continue;
@@ -135,6 +141,7 @@ function transform(src, file, opts) {
   }
   if (inImport) throw new Error('unterminated import in ' + file);
   if (authDepth !== 0) throw new Error('unbalanced __AUTH_BEGIN__ in ' + file);
+  if (cheatDepth !== 0) throw new Error('unbalanced __CHEAT_BEGIN__ in ' + file);
   return out.join('\n');
 }
 
@@ -151,13 +158,18 @@ export function stripAuthBlocks(js) {
   const lines = js.split('\n');
   const out = [];
   let depth = 0;
+  let cdepth = 0; // __CHEAT__ blocks are release-stripped too (see transform)
   for (const line of lines) {
     if (line.includes('__AUTH_BEGIN__')) { depth++; continue; }
     if (line.includes('__AUTH_END__')) { depth--; if (depth < 0) throw new Error('unbalanced __AUTH_END__'); continue; }
-    if (depth > 0) continue;
+    if (line.includes('__CHEAT_BEGIN__')) { cdepth++; continue; }
+    if (line.includes('__CHEAT_END__')) { cdepth--; if (cdepth < 0) throw new Error('unbalanced __CHEAT_END__'); continue; }
+    if (depth > 0 || cdepth > 0) continue;
+    if (/^\s*\/\/.*cheat/i.test(line)) continue; // mirrors transform(): release drops debug-terminal comments
     out.push(line);
   }
   if (depth !== 0) throw new Error('unbalanced __AUTH_BEGIN__');
+  if (cdepth !== 0) throw new Error('unbalanced __CHEAT_BEGIN__');
   return out.join('\n').split('const AUTH_ENABLED = true;').join('const AUTH_ENABLED = false;');
 }
 
@@ -183,13 +195,16 @@ export function buildGameJs(opts) {
   // eval. Do not "fix" the default to guest: ~24 suites call buildGameJs()
   // bare and were written against the full build.
   const auth = !edition;
+  // Cheat Terminal: kept in the full source build and in explicit dev builds
+  // (KIAN_DEV_BUILD=1 or --dev); stripped from every shipped edition otherwise.
+  const cheat = !edition || !!opts.dev || process.env.KIAN_DEV_BUILD === '1' || (isMain && process.argv.includes('--dev'));
   const marker = edition === 'personal' ? EDITION_MARKER_LITERAL.personal : EDITION_MARKER_LITERAL.none;
   const order = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'module-order.json'), 'utf8'));
   const parts = [];
   for (const rel of order) {
     const abs = path.join(ROOT, rel);
     if (!fs.existsSync(abs)) throw new Error('missing module in module-order: ' + rel);
-    parts.push('\n// ---- ' + rel + ' ----\n' + transform(fs.readFileSync(abs, 'utf8'), rel, { auth }));
+    parts.push('\n// ---- ' + rel + ' ----\n' + transform(fs.readFileSync(abs, 'utf8'), rel, { auth, cheat }));
   }
   let js = parts.join('\n');
   // Compile-time auth flag: `const AUTH_ENABLED = /*__AUTH_ENABLED__*/;` ->
