@@ -57,3 +57,13 @@ Limits recorded: save slots are the game's two slots (manual, autosave), not arb
 
 - Reported 95.7 percent of cap, wrong: the build log printed string length, not bytes. Cause: `.length` on a UTF-16 string. Fix: log uses `Buffer.byteLength` (merged in #2). Countermeasure: always cross-check logged sizes with `ls -l`.
 - Counted fleet PASS lines from a truncated tail (21 instead of 66). Countermeasure: count from the full output file.
+
+## Phase 3a: release build without the cheat terminal
+
+Decision (owner rule): cheat terminal stays in development builds and is removed from the public release by a build flag.
+
+- Mechanism: `__CHEAT_BEGIN__` / `__CHEAT_END__` line markers in src (the two CHEAT TERMINAL NPCs in maps3.mjs; `cheatClaimItem`, `cheatClaimBadge`, `openCheatShop` and the `npc.cheat` branch in overworld-systems.mjs). `scripts/build.mjs` strips them from every shipped edition; `node scripts/build.mjs --dev` or `KIAN_DEV_BUILD=1` keeps them. The no-edition full source build used by the test suites keeps them.
+- Gate: `scripts/audit-release-census.mjs` (hard gate). Release guest, release personal and committed dist carry 0 terminal markers; the dev build carries 25 (non-vacuity).
+- Remaining "cheat" strings in the release bundle, listed honestly: `cheatDeliverMon` (5 hits) is the cap-safe story gift delivery used by story events and pinned by 5 test files, so it was not renamed; one `'cheat'` token in an NPC property list (inert); the English verb in one NPC line of dialogue. None is a player-reachable terminal.
+- Drift gate: `stripAuthBlocks` (the build's own strip oracle) now also removes cheat blocks and cheat-mentioning comment lines, mirroring `transform()`. The gate script itself is unchanged; the proof "guest equals strip(full source build)" stays exact.
+- Mistake: first run had verify-slice 133/134 and drift FAIL because the oracle did not mirror the comment-line strip. Cause: two strip implementations. Countermeasure: both now carry the same rule, and the gate caught it.

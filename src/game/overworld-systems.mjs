@@ -1683,7 +1683,9 @@ Object.assign(OverworldScene.prototype, {
     }
     if (npc.pc) { sayLines(() => this.openPc()); return true; }
     if (npc.mart) { sayLines(() => this.openMart(npc.mart.stock || [])); return true; }
+    // __CHEAT_BEGIN__
     if (npc.cheat) { sayLines(() => this.openCheatShop()); return true; }
+    // __CHEAT_END__
     // Arc 3.5 Stage F2: Battle Frontier receptionists + Brain audiences
     // — the controller lives in game/frontier.mjs (startFrontier et al).
     if (npc.frontier) { startFrontier(g, npc.frontier, this); return true; }
@@ -3996,6 +3998,7 @@ Object.assign(OverworldScene.prototype, {
     });
   },
 
+  // __CHEAT_BEGIN__
   // ---------- Cheat Terminal (owner order 2026-10-28) ----------
   // A free shop: no Sell, no money anywhere — every claim is $0 and the
   // player's money is never read or written here. Stock = the whole
@@ -4042,6 +4045,7 @@ Object.assign(OverworldScene.prototype, {
     if (setId === 'orange' && arr.length >= 4) g.state.story.flags.orange_crew_done = true;
     return true;
   },
+  // __CHEAT_END__
 
   cheatDeliverMon(speciesId, level, dest) {
     // Gift-path generation (makeMon: all-31 IVs, last-4 learnset moves)
@@ -4066,6 +4070,7 @@ Object.assign(OverworldScene.prototype, {
     return { ok: true, dest, boxId, mon };
   },
 
+  // __CHEAT_BEGIN__
   openCheatShop() {
     const g = this.game;
     // Badge stock is data-driven from BADGE_SETS (Stage O2): the
@@ -4232,6 +4237,7 @@ Object.assign(OverworldScene.prototype, {
       else if (v === 'pokemon') showPokemon();
     });
   },
+  // __CHEAT_END__
 
   // ---------- Bike shop voucher exchange (wave 6) ----------
   // BIKE HAND RYO (Signal's bike shop) honors the Bike Voucher: the

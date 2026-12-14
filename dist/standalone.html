@@ -142124,7 +142124,6 @@ const SPECIES2 = {
     design: { inspired: 'primordial sprite', kind: 'cosmic', note: 'tiny opal primordial sprite, ribbon tail, floating' },
     tm: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 44, 45, 46, 47, 48, 49, 50, 101, 102, 103, 104, 105],
   },
-  // ===== Cheat Shop canon expansion (owner order 2026-10-28) =====
   // Five FORMS in the partner pattern: own speciesId, SHARED dexNo with
   // the base species, `form: true` + baseSpecies for picker grouping.
   // They never count as separate species: the Arden diploma reads dex
@@ -142248,7 +142247,6 @@ const SPECIES2 = {
   // verified against PokeAPI at build time (2026-10-29); learnset
   // restricted to this game's move table; flavor original. No wild
   // placement in O1 (the Sanctum deep-shrine encounter is Stage O3)
-  // and no evolution entry. Cheat Terminal claimability follows the
   // guest-species precedent automatically (data-driven picker).
   lugia: {
     id: 'lugia', name: 'ABYSSORN', dexNo: 249, types: ['psychic', 'flying'],
@@ -146390,7 +146388,6 @@ const FORMS = [
   { id: 'zygarde-complete', speciesId: 718, name: 'ORDWYRM (Complete Forme)', kind: 'form', region: 'kalos', types: ['dragon', 'ground'], note: 'Every cell assembled; the ecosystem’s last argument.' },
   { id: 'greninja-battle-bond', speciesId: 658, name: 'NOCTIFROG (Kindred Bond)', kind: 'form', region: 'kalos', types: ['water', 'dark'], note: 'Bond phenomenon; it takes on echoes of its trainer.' },
   { id: 'aegislash-blade', speciesId: 681, name: 'BLADEWARD (Blade Forme)', kind: 'form', region: 'kalos', types: ['steel', 'ghost'], note: 'Shield lowered, sword drawn; the stance is the strategy.' },
-  // ---- Anime/book canon forms (Cheat Shop expansion, 2026-10-28) ----
   // Playable partner-style species entries live in species2.mjs under
   // these same ids; this index row is their forms-table registration.
   { id: 'crystalonix', speciesId: 95, name: 'Crystal ROCKWYRM', kind: 'form', region: 'orange', types: ['rock', 'ice'], note: 'A cave spring grew an ROCKWYRM out of living crystal.' },
@@ -146400,7 +146397,6 @@ const FORMS = [
   { id: 'giantdragonite', speciesId: 149, name: 'Giant WYRMARCH', kind: 'form', region: 'kanto', types: ['dragon', 'flying'], note: 'The lighthouse legend, big as a storm cloud, gentle as fog.' },
 ];
 
-// FORMS_TOTAL = 202 (197 base + 5 Cheat Shop canon forms, 2026-10-28)
 const FORMS_TOTAL = FORMS.length;
 
 
@@ -146477,7 +146473,6 @@ const ITEMS = {
   masterball: { id: 'masterball', name: 'Master Orb', pocket: 'balls', desc: BALLS.masterball.desc },
   safariball: { id: 'safariball', name: 'Safari Orb', pocket: 'balls', desc: BALLS.safariball.desc },
   // Stage J6: apricorn balls — Kurt-only (canon): no price, so no mart
-  // ever stocks them; the Cheat Terminal stocks them from data like
   // everything else.
   levelball: { id: 'levelball', name: 'Level Ball', pocket: 'balls', desc: BALLS.levelball.desc },
   lureball: { id: 'lureball', name: 'Lure Ball', pocket: 'balls', desc: BALLS.lureball.desc },
@@ -146572,7 +146567,6 @@ const ITEMS = {
   earthbadge: { id: 'earthbadge', name: 'Earth Badge', pocket: 'key', desc: 'From the Fernmere Gym. All Kin obey. The League gate opens.' },
   // Amber Crew badges (Stage O2): the Arden representation exactly —
   // a key-pocket ITEMS row per badge, the id in badges.orange, and the
-  // badge_<root> story flag (winTrainer / cheatClaimBadge write all
   // three from the trainer def / claim, never a parallel shape).
   coraleyebadge: { id: 'coraleyebadge', name: 'Coral-Eye Badge', pocket: 'key', desc: 'From Sela of Tangelo. Won on her water range — aim first, battle second.' },
   searubybadge: { id: 'searubybadge', name: 'Sea Ruby Badge', pocket: 'key', desc: 'From Oren of Pomelo. The climb was the first half of the challenge.' },
@@ -146581,7 +146575,6 @@ const ITEMS = {
   // Yamato badges (Stage J4a): the Arden representation exactly — a
   // key-pocket ITEMS row per badge, the id in badges.johto, and the
   // badge_<root> story flag. West four ship playable in J4a; the east
-  // four rows exist now so the set, the Cheat Terminal stock and the
   // validator sequence are complete before J4b stages their gyms.
   zephyrbadge: { id: 'zephyrbadge', name: 'Zephyr Badge', pocket: 'key', desc: 'From Aven of Iris. The wind over the tower road is yours to borrow.' },
   hivebadge: { id: 'hivebadge', name: 'Hive Badge', pocket: 'key', desc: 'From Bex of Cinder. Won under the trees, in a room of load-bearing webs.' },
@@ -146607,7 +146600,6 @@ const ITEMS = {
   // Borea badges (Arc 4 Stage S0): the Arden representation exactly —
   // a key-pocket ITEMS row per badge, the id in badges.sinnoh, and the
   // badge_<root> story flag. Platinum order, minted complete now so
-  // the set, the Cheat Terminal stock and the validator sequence are
   // whole before S5 stages their gyms (the Maris H4a precedent: the
   // east four rows shipped before their leaders existed).
   coalbadge: { id: 'coalbadge', name: 'Coal Badge', pocket: 'key', desc: 'From Ronan of Coalseam. Cut from the seam his miners work — it still smells faintly of coal dust.' },
@@ -146624,8 +146616,6 @@ const ITEMS = {
   // badges.symbols (slot i = facility BADGE_SETS.symbols[i], each slot
   // null | 'silver' | 'gold'). Silver sets the slot; Gold raises it.
   // These rows are the case/display record of a Symbol once earned —
-  // they are earned-only and never stock (see the Cheat Terminal
-  // exclusion in overworld-systems.mjs openCheatShop).
   abilitysymbol: { id: 'abilitysymbol', name: 'Ability Symbol', pocket: 'key', desc: 'From the Trial Tower. Struck in silver for the first long climb, and in gold for the trainer who climbs twice as far again.' },
   knowledgesymbol: { id: 'knowledgesymbol', name: 'Knowledge Symbol', pocket: 'key', desc: 'From the Trial Factory. For winning with borrowed partners — proof that what you know matters more than what you own.' },
   gutssymbol: { id: 'gutssymbol', name: 'Guts Symbol', pocket: 'key', desc: 'From the Trial Arena. Three turns, judged without mercy — for a team that never once fought scared.' },
@@ -146646,7 +146636,6 @@ const ITEMS = {
   // the Chime Tower summit's invitation to IRISAVIS (arc_hooh).
   clearbell: { id: 'clearbell', name: 'Clear Bell', pocket: 'key', desc: 'A bell of clear, cold crystal, kept by the Kimono sisters of Lantern. Its chime carries further than sound should — something in the high sky is meant to hear it.' },
   winnerstrophy: { id: 'winnerstrophy', name: "Winner's Trophy", pocket: 'items', collectible: true, desc: 'COLLECTIBLE — The Amber League Winner\'s Trophy, presented at Grapefruit Stadium. It catches southern light from every angle.' },
-  // Cheat Shop collectibles (owner order 2026-10-28): anime/book canon
   // treasures with NO game system to hook — honestly labeled COLLECTIBLE
   // in the shop, with no effects of any kind.
   gsball: { id: 'gsball', name: 'Sealed Orb', pocket: 'items', collectible: true, desc: 'COLLECTIBLE — A gold-and-silver orb no machine can open. It hums near old shrines.' },
@@ -146721,7 +146710,6 @@ for (const k of Object.values(KEEPSAKES)) {
 // ---------- Badge sets (Stage O2) ----------
 // The canonical earn order per badge set, in ONE place: the leader
 // award path (battle.mjs, via each trainer def's badge + badgeSet),
-// the Cheat Terminal's prefix-complete claim rule, and the server
 // validator's prefix rule (tools/api-scripts/gen-tables.mjs emits
 // badgeSequences FROM this table) all read these lists — a badge set
 // can never drift between the game, the shop, and the cloud.
@@ -151189,8 +151177,6 @@ const MAPS3 = {
       // door on the west, Hawthorn himself at the door.
       { x: 3, y: 4, name: 'PC TERMINAL', art: 'pc', skin: '#c0c0c0', shirt: '#3a3a4a', pants: '#2a2a2a', hair: '#3a6ac0', pc: true,
         dialogue: ["Lab PC — Kin Storage System. The professor keeps a terminal by the door for trainers passing through. Access your boxes here."] },
-      { x: 5, y: 4, name: 'CHEAT TERMINAL', art: 'pc', skin: '#c0c0c0', shirt: '#3a3a4a', pants: '#2a2a2a', hair: '#3a6ac0', cheat: true,
-        dialogue: ["CHEAT TERMINAL — everything is free here. Every item, every Kin, no questions asked. The professor pretends not to see this machine."] },
       // Partner guarantee (hotfix): the professor himself, at his lab
       // door. Pre-fix he existed only inside the intro cutscene, so a
       // player whose partner never arrived (defect 4's stranded saves)
@@ -151242,8 +151228,6 @@ const MAPS3 = {
         dialogue: ["Name's Coach — I run sparring drills out of this Center.", "Beat my partner and you earn an XP Candy. Lose, and all it costs you is sweat. We can go as many rounds as you like."] },
       { x: 7, y: 2, name: 'PC TERMINAL', art: 'pc', skin: '#c0c0c0', shirt: '#3a3a4a', pants: '#2a2a2a', hair: '#3a6ac0', pc: true,
         dialogue: ["Someone's PC — Kin Storage System. Odo's handiwork, humming softly. Access your boxes here."] },
-      { x: 6, y: 2, name: 'CHEAT TERMINAL', art: 'pc', skin: '#c0c0c0', shirt: '#3a3a4a', pants: '#2a2a2a', hair: '#3a6ac0', cheat: true,
-        dialogue: ["CHEAT TERMINAL — a humming machine the nurses don't talk about. Everything on it is free: items, badges, even legendary Kin."] },
       { x: 2, y: 3, name: 'WAITING TRAINER', art: 'youngster', skin: '#f0c8a0', shirt: '#5d3fa5', pants: '#3a3a4a', hair: '#2a1a0a',
         dialogue: ["Every Center in Arden runs the same boxes off Odo's system. Deposit a friend here, withdraw them a mountain away.", "Technology's incredible — and the nurse still heals for free. Some things never change."] },
     ],
@@ -183451,9 +183435,7 @@ const CREDITS_LINES = [
 //
 // New event-step kinds consumed by runSteps (overworld-systems.mjs):
 //   { gsBall }       — the Ivy grant beat: grants the GS Orb item, or
-//                      plays the already-own-one variant (Cheat
 //                      Terminal owners) with NO duplicate grant.
-//   { giftCapSafe }  — cap-safe gift delivery (cheatDeliverMon idiom):
 //                      party if room, else the first PC box with
 //                      space, with a toast naming the box. On total
 //                      refusal the chain STALLS (no flag, no done) so
@@ -203794,7 +203776,6 @@ const WALK_MS = 200; // ~200ms per walked tile (GD feel note)
 //     out — the spec's acceptance is a TOWN crowd);
 //   * its art kind is one of the 24 roaming generics (art.mjs table);
 //   * it carries NO functional prop: sight trainers, healers, mart
-//     clerks, PC/cheat terminals, spar coaches, tale actors (the
 //     loadMap tale patches stamp tale/role/witness BEFORE this runs),
 //     parley actors, event/ferry/slot/prize NPCs all stay at their
 //     posts. Talk-based services (gifts, giveMon, trades, fossil
@@ -206883,7 +206864,6 @@ Object.assign(OverworldScene.prototype, {
       next(); return;
     }
     if (s.giveMon) { this.giftMon(s.giveMon.species, s.giveMon.level, next); return; }
-    // Stage O2: the GS Orb grant beat — the story GS Orb IS the Cheat
     // Shop item (one id); an owner hears the variant, never a duplicate.
     if (s.gsBall) {
       if ((g.state.bag.gsball || 0) > 0) {
@@ -206902,7 +206882,6 @@ Object.assign(OverworldScene.prototype, {
       }
       return;
     }
-    // Stage O2: cap-safe gift delivery (cheatDeliverMon, NOT giftMon's
     // blind push): party if room, else first PC box with space. Total
     // refusal STALLS the chain (no flag), so the beat re-fires later.
     if (s.giftCapSafe) {
@@ -206989,7 +206968,6 @@ Object.assign(OverworldScene.prototype, {
       g.scenes.push(new BattleScene({
         kind: 'wild', foe, returnTo: this, rt: rtOf(g),
         uncatchable: !!wb.uncatchable, legendary: !!wb.legendary,
-        // ADR-025 QA D1 (Cheat Shop QA, D1): endBattle passes
         // (won, fled) — fleeing (RUN / Teleport / Safari run / foe
         // fled) ends won=true + fled=true, so a flee must NOT
         // advance the event chain into its completion steps.
@@ -207715,7 +207693,6 @@ Object.assign(OverworldScene.prototype, {
     }
     if (npc.pc) { sayLines(() => this.openPc()); return true; }
     if (npc.mart) { sayLines(() => this.openMart(npc.mart.stock || [])); return true; }
-    if (npc.cheat) { sayLines(() => this.openCheatShop()); return true; }
     // Arc 3.5 Stage F2: Battle Frontier receptionists + Brain audiences
     // — the controller lives in game/frontier.mjs (startFrontier et al).
     if (npc.frontier) { startFrontier(g, npc.frontier, this); return true; }
@@ -209924,7 +209901,6 @@ Object.assign(OverworldScene.prototype, {
 
   // ---------- mart ----------
   // Elevation B4: the shared quantity stepper, extracted from openMart
-  // (Cheat Shop, 2026-10-28) so the mart and the Cheat Terminal share
   // ONE stepper. One menu row carries the live count + total; the
   // direction keys adjust (Left/Right ±1, Up/Down ±10) through the
   // menu's onKey hook, A confirms the WHOLE purchase as one transaction,
@@ -210028,52 +210004,6 @@ Object.assign(OverworldScene.prototype, {
     });
   },
 
-  // ---------- Cheat Terminal (owner order 2026-10-28) ----------
-  // A free shop: no Sell, no money anywhere — every claim is $0 and the
-  // player's money is never read or written here. Stock = the whole
-  // item table by pocket, all 8 Arden badges, every keepsake, and every
-  // species (legendaries included). The server validator's rules are
-  // honored on the client: bag entries clamp at 999, boxes cap at 30.
-  cheatClaimItem(id, qty) {
-    // Returns the quantity actually granted. Clamps to the validator's
-    // 999 bag cap; an item already at 999 grants 0 (caller toasts).
-    const g = this.game;
-    const owned = g.state.bag[id] || 0;
-    const grant = Math.max(0, Math.min(qty, 999 - owned));
-    if (grant > 0) g.state.bag[id] = owned + grant;
-    return grant;
-  },
-
-  cheatClaimBadge(badgeId) {
-    // OWNER OVERRIDE: badges are stock. The claim writes the exact
-    // representation the leader-award path writes (battle.mjs: the id
-    // pushed into badges.<set> + the badge_<name> story flag) — no
-    // parallel representation. The server validator requires badges to
-    // be a PREFIX of the canonical earn order, so claiming badge #N
-    // also grants any missing earlier badges OF THE SAME SET (Stage
-    // O2: the prefix rule extends across sets independently — Arden
-    // claims never touch badges.orange and vice versa); a claim can
-    // therefore never produce an invalid save.
-    const g = this.game;
-    // Stage F0: 'symbols' is excluded from the set search — its list
-    // is facility slot order, not claimable badge ids, and its state
-    // is the slot-shaped badges.symbols (earned-only; a claim here
-    // writes set ARRAYS and would corrupt the slot shape).
-    const setId = Object.keys(BADGE_SETS).filter((k) => k !== 'symbols').find((k) => BADGE_SETS[k].includes(badgeId));
-    if (!setId) return false;
-    const ORDER = BADGE_SETS[setId];
-    const arr = g.state.badges[setId] || (g.state.badges[setId] = []);
-    const idx = ORDER.indexOf(badgeId);
-    if (idx < 0 || arr.includes(badgeId)) return false;
-    for (let i = 0; i <= idx; i++) {
-      if (!arr.includes(ORDER[i])) {
-        arr.push(ORDER[i]);
-        g.state.story.flags['badge_' + ORDER[i].replace(/badge$/, '')] = true;
-      }
-    }
-    if (setId === 'orange' && arr.length >= 4) g.state.story.flags.orange_crew_done = true;
-    return true;
-  },
 
   cheatDeliverMon(speciesId, level, dest) {
     // Gift-path generation (makeMon: all-31 IVs, last-4 learnset moves)
@@ -210098,172 +210028,6 @@ Object.assign(OverworldScene.prototype, {
     return { ok: true, dest, boxId, mon };
   },
 
-  openCheatShop() {
-    const g = this.game;
-    // Badge stock is data-driven from BADGE_SETS (Stage O2): the
-    // Arden eight plus the Amber four, each set claimed under its
-    // own prefix rule (cheatClaimBadge resolves the set from the id).
-    // Stage F0: 'symbols' is excluded EXPLICITLY at this read site.
-    // BADGE_SETS.symbols is the Frontier SLOT ORDER (facility ids, not
-    // item ids), and Symbols are earned-only, slot-shaped state
-    // (badges.symbols tiers) — they must never become claimable badge
-    // stock (the claim path writes set arrays), and their ITEMS rows
-    // must not leak in through the Key Items pocket either, so the
-    // symbol item ids are filtered out of EVERY section below.
-    const BADGE_IDS = Object.entries(BADGE_SETS).filter(([setId]) => setId !== 'symbols').flatMap(([, ids]) => ids);
-    const SYMBOL_ITEM_IDS = ['abilitysymbol', 'knowledgesymbol', 'gutssymbol', 'tacticssymbol', 'lucksymbol', 'spiritsymbol', 'bravesymbol'];
-    const badgeOwned = (id) => Object.values(g.state.badges || {}).some((arr) => Array.isArray(arr) && arr.includes(id));
-    const SECTIONS = [
-      { label: 'Balls', value: 'balls' }, { label: 'Medicine', value: 'medicine' },
-      { label: 'Items', value: 'items' }, { label: 'TMs', value: 'tm' }, { label: 'HMs', value: 'hm' },
-      { label: 'Key Items', value: 'key' }, { label: 'Badges', value: 'badges' },
-      { label: 'Keepsakes', value: 'keepsakes' }, { label: 'Collectibles', value: 'collectibles' },
-    ];
-    const stockOf = (section) => Object.keys(ITEMS).filter((id) => {
-      const it = ITEMS[id];
-      if (SYMBOL_ITEM_IDS.includes(id)) return false; // Stage F0: earned-only, never stock (see above)
-      if (section === 'badges') return BADGE_IDS.includes(id);
-      if (section === 'collectibles') return !!it.collectible;
-      if (section === 'key') return it.pocket === 'key' && !BADGE_IDS.includes(id);
-      if (section === 'items') return it.pocket === 'items' && !it.collectible;
-      return it.pocket === section;
-    });
-    const showSection = (section) => {
-      const rows = stockOf(section).map((id) => {
-        const it = ITEMS[id];
-        if (section === 'badges') {
-          return { label: it.name + ' — $0', value: id, disabled: badgeOwned(id) };
-        }
-        if (section === 'keepsakes') {
-          return { label: it.name + ' — $0 (own ' + (g.state.bag[id] || 0) + ')', value: id, disabled: ownsKeepsake(g.state, id) };
-        }
-        return { label: it.name + ' — $0 (own ' + (g.state.bag[id] || 0) + ')', value: id };
-      });
-      rows.push({ label: 'Back', value: null });
-      g.ui.showMenu('Cheat Terminal — free', rows, (iv) => {
-        if (!iv) { showItems(); return; }
-        const it = ITEMS[iv];
-        if (section === 'badges') {
-          if (this.cheatClaimBadge(iv)) {
-            g.audio.playSfx('badge');
-            g.ui.toast('Got the ' + it.name + '!');
-          }
-          showSection(section);
-          return;
-        }
-        if (section === 'keepsakes') {
-          // Claim through the central source grant. The row is disabled
-          // once owned, so the duplicate->$2,000 conversion is
-          // unreachable from here (guarded again below regardless).
-          if (ownsKeepsake(g.state, iv)) { showSection(section); return; }
-          const res = grantKeepsakeFromSource(g.state, iv);
-          if (res.status === 'granted') {
-            g.audio.playSfx('dex-register');
-            g.ui.toast('Got ' + it.name + '!');
-          }
-          showSection(section);
-          return;
-        }
-        const owned = g.state.bag[iv] || 0;
-        if (owned >= 999) {
-          g.ui.toast(it.name + ' is already maxed at 999.');
-          showSection(section);
-          return;
-        }
-        // Fossils land here as ordinary key items: the item is granted,
-        // fossil_taken is NEVER set by the shop (the Mt. Lunestone choice
-        // event owns that flag; the Caldera revive reads the bag).
-        const maxQty = Math.min(99, 999 - owned);
-        this.pickQty('Get', it.name, 0, maxQty, (qty) => {
-          const granted = this.cheatClaimItem(iv, qty);
-          g.audio.playSfx('dex-register');
-          g.ui.toast(granted > 1 ? 'Got ' + granted + ' x ' + it.name + '.' : 'Got ' + it.name + '.');
-          showSection(section);
-        }, () => showSection(section));
-      });
-    };
-    const showItems = () => {
-      const rows = SECTIONS.map((s) => ({ label: s.label, value: s.value }));
-      rows.push({ label: 'Back', value: null });
-      g.ui.showMenu('Get Items — everything $0', rows, (v) => {
-        if (!v) { this.openCheatShop(); return; }
-        showSection(v);
-      });
-    };
-    const showPokemon = () => {
-      // Dex idiom: No. + name, owned marks. Forms group directly under
-      // their base species (shared dexNo, form rows second, by name).
-      const ownedIds = new Set([...g.state.party, ...Object.values(g.state.boxes || {}).flat()]
-        .filter(Boolean).map((m) => m.speciesId));
-      const ids = Object.keys(SPECIES).filter((id) => id !== 'partner')
-        .sort((a, b) => (SPECIES[a].dexNo - SPECIES[b].dexNo)
-          || ((SPECIES[a].form ? 1 : 0) - (SPECIES[b].form ? 1 : 0))
-          || SPECIES[a].name.localeCompare(SPECIES[b].name));
-      const rows = ids.map((id) => {
-        const sp = SPECIES[id];
-        const owned = sp.form ? ownedIds.has(id) : !!g.state.dex.caught[sp.dexNo];
-        return { label: 'No.' + sp.dexNo + ' ' + sp.name + (owned ? ' ✓' : ''), value: id };
-      });
-      rows.push({ label: 'Back', value: null });
-      g.ui.showMenu('Get Kin — everything $0', rows, (sid) => {
-        if (!sid) { this.openCheatShop(); return; }
-        const sp = SPECIES[sid];
-        // Level stepper, opening at 50 (pickQty idiom, own start);
-        // its cap is the current arc's band max (see the onKey below).
-        let level = 50;
-        const renderLevel = () => {
-          g.ui.showMenu(sp.name + ' — choose a level', [
-            { label: 'Level ' + level + '  (◀ ▶ ±1 · ▲ ▼ ±10)', value: 'go' },
-            { label: 'Cancel', value: 'cancel' },
-          ], (v) => {
-            if (v !== 'go') { showPokemon(); return; }
-            g.ui.showMenu('Send ' + sp.name + ' (Lv' + level + ') where?', [
-              { label: 'Party', value: 'party', disabled: g.state.party.length >= 6 },
-              { label: 'PC Box', value: 'box' },
-              { label: 'Back', value: null },
-            ], (dest) => {
-              if (!dest) { renderLevel(); return; }
-              const res = this.cheatDeliverMon(sid, level, dest);
-              if (!res.ok) {
-                g.ui.toast(res.reason === 'boxes-full' ? 'All PC boxes are full!' : 'Your party is full!');
-                showPokemon();
-                return;
-              }
-              g.audio.playSfx('dex-register');
-              g.ui.toast(dest === 'party' ? 'Received ' + sp.name + '!' : 'Received ' + sp.name + '! Sent to ' + res.boxId.replace('box', 'Box ') + '.');
-              showPokemon();
-            });
-          }, {
-            onKey: (dir) => {
-              // ADR-027 Amendment 2: the stepper caps at the CURRENT
-              // arc's band max, read from the registry (Arc 1/1.5: 100,
-              // exactly as before; the open-level Frontier reads
-              // Infinity and Math.min passes the value through).
-              const cap = levelCapFor(g.state);
-              if (dir === 'left') level = Math.max(1, level - 1);
-              else if (dir === 'right') level = Math.min(cap, level + 1);
-              else if (dir === 'up') level = Math.min(cap, level + 10);
-              else if (dir === 'down') level = Math.max(1, level - 10);
-              else if (dir === 'pageup') level = Math.max(1, level - 10);
-              else if (dir === 'pagedown') level = Math.min(cap, level + 10);
-              else return;
-              g.audio.playSfx('ui-tick');
-              renderLevel();
-            },
-          });
-        };
-        renderLevel();
-      });
-    };
-    g.ui.showMenu('Cheat Terminal — everything is $0', [
-      { label: 'Get Items', value: 'items' },
-      { label: 'Get Kin', value: 'pokemon' },
-      { label: 'Leave', value: 'leave' },
-    ], (v) => {
-      if (v === 'items') showItems();
-      else if (v === 'pokemon') showPokemon();
-    });
-  },
 
   // ---------- Bike shop voucher exchange (wave 6) ----------
   // BIKE HAND RYO (Signal's bike shop) honors the Bike Voucher: the
@@ -213979,7 +213743,6 @@ Object.assign(Game.prototype, {
       return;
     }
     // Form entries share their base species' dexNo — excluded so the
-    // Arden count stays exactly the 151 species (Cheat Shop, 2026-10-28).
     const kanto = Object.values(SPECIES).filter((s) => !s.form && s.dexNo >= 1 && s.dexNo <= 151);
     // ADR-025 §6: the diploma is an HONOR — it reads the run's OWN
     // catches (ownCaughtMap), never the carried archive alone.
@@ -214248,6 +214011,6 @@ if (typeof Game !== 'undefined') Object.assign(Game.prototype, {
 });
 
 </script>
-<!-- contentHash:96441d3f51d28b50d00b71df474fa8f789e855201d3018c62b39db01e86c09fd -->
+<!-- contentHash:cbcdc39d840bdad581c640cce348638aaabb822726c300101170463b5452461a -->
 </body>
 </html>
