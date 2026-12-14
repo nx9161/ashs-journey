@@ -76,3 +76,27 @@ Decision (owner rule): cheat terminal stays in development builds and is removed
 - Evidence: Dawnwick, same frame before and after (shots in the scratchpad, to be copied into launch/): 189,451 of 263,168 pixels in the game view changed (max channel delta 65); left edge sample (47,38,32) to (33,22,24); center unchanged. Fleet 71 PASS / 0 FAIL.
 - Frame time: 16.67 ms average at 1000x700 and 390x844 both before and after, but this is headless Chromium pinned to 60 Hz vsync, so it cannot show a cost smaller than the frame budget. A CPU-timed measurement on a real mid-range phone is NOT done.
 - Not done in Phase 2: Y-sorted foreground occlusion beyond what the engine already has, lamp and window night glow, water sparkle, new particles, battle parallax and hit stop, UI restyle. Recorded as cut for this release, not as shipped.
+
+## Phase 3b: repo finish and launch kit (PR #9, merged fd3c6e2)
+- Added LICENSE (all rights reserved plus third-party credits), CHANGELOG.md, launch/ (LinkedIn draft, X draft, capture shot list, 12 screenshots), README screenshots section and the --dev build note.
+- Nothing in launch/ was posted anywhere.
+- Evidence: fleet 71 PASS, 0 FAIL on the merged tree (counted from the full output file), CI green on the PR branch.
+
+## Phase 1b: old-save compatibility proof (verified)
+Method: built the pre-player-shell commit 6b0fcac (guest, 9,832,035 bytes, no `ps-gate`), ran its own headless slice harness in a scratch copy (outside the repo) and dumped the save it wrote: manual slot, schema v2, map `gym`, 1 badge, party of 3 at level 22, money 1200. Loaded that exact JSON into the current main build (dist/standalone.html) through localStorage, chose Continue: Manual Save, then PLAY AS GUEST.
+Result: the game opened in Flintridge Gym with the objective line and Dex 2/181, accepted movement, and showed map-name banners. 0 page errors, 0 console errors. The manual slot stayed byte-for-byte as written by the old build.
+Notes: the title menu has no direct entry for the old autosave bug path; New Game with a save present warns "A save already exists" and does not overwrite. The Trainer ID Terminal stub still shows on Continue (documented F1 design, left alone because tests pin it).
+Not proven: a save written by the live site's current build (sandbox cannot reach the Pages host); a Tidehaven-into-Maris late save.
+
+## Decisions (no owner input)
+1. No third-party player adopted. EmulatorJS and RetroArch are GPL-3.0 and need a ROM; the permissive options found do not fit a Canvas 2D game. The player shell is a thin in-repo adapter. Rule: license and simplest verifiable option.
+2. v1.0.0 NOT tagged. The prompt allows a tag only when every line is green and these are not: internal names, full HD scope, live-site verification, loading progress, GitHub social preview.
+3. Internal-names zero gate NOT built. 953 hits in 99 files are mostly save-bearing ids (species, map ids, flags) and are pinned by test files, and tests may not be edited. A rename needs a migration plus test updates, so it is cut and reported.
+4. Parked items (Starfall entrance tile, tropgrass, gold teeth, Tidehaven voucher line, Perennial Crown Road signs) were not changed. Each needs map or tile context I could not verify here. The voucher text in `src/data/items.mjs` and `quests.mjs` reads consistently as written.
+5. HD scope cut to the light pass (see Phase 2a). Battle parallax, hit stop, night glow, new particles and UI restyle are not built.
+
+## Open items at the end of this run
+- Live site vs main hash (owner command: `curl -s https://nx9161.github.io/ashs-journey/ | sha256sum`, compare with a fresh `node scripts/build.mjs --target=guest` of main).
+- Frame times: headless Chromium is vsync-pinned at 16.67 ms, so no real cost was measured.
+- GitHub social preview image can only be set in the repo settings UI.
+- Loading screen with a progress bar is not built.
