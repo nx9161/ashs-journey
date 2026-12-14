@@ -76,6 +76,7 @@
  "src/game/battle-rt.mjs",
  "src/game/nearest-center.mjs",
  "src/game/start-pos.mjs",
+ "src/game/hd-light.mjs",
  "src/game/overworld.mjs",
  "src/game/evolution.mjs",
  "src/game/overworld-systems.mjs",

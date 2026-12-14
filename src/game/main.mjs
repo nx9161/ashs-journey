@@ -932,6 +932,8 @@ export class Game {
       { label: 'Screen shake: ' + yn(s.shake), value: 'shake' },
       { label: 'Vibration: ' + yn(s.vibration), value: 'vib' },
       { label: 'Autosave: ' + yn(s.autosave), value: 'asave' },
+      { label: 'Graphics: ' + ((s.graphics && s.graphics.quality) || 'auto').toUpperCase(), value: 'gfx' },
+      { label: 'Lighting effects: ' + yn(!s.graphics || s.graphics.effects !== false), value: 'gfxfx' },
       { label: 'Reduced motion: ' + yn(s.reducedMotion), value: 'rmotion' },
       { label: 'Flip controls: ' + yn(s.controlsFlip), value: 'flip' },
       { label: 'Controls — remap keys', value: 'controls' },
@@ -962,6 +964,8 @@ export class Game {
       else if (v === 'diff') { g.openDifficultyMenu(); return; }
       else if (v === 'hrules') { g.openHouseRulesMenu(); return; }
       else if (v === 'shake') s.shake = !s.shake; else if (v === 'ctlop') { s.controlsOpacity = (s.controlsOpacity || 1) <= 0.4 ? 1 : Math.round(((s.controlsOpacity || 1) - 0.15) * 100) / 100; if (typeof document !== 'undefined') document.documentElement.style.setProperty('--ctlop', s.controlsOpacity); }
+      else if (v === 'gfx') { s.graphics = s.graphics || {}; const o = ['auto', 'high', 'low']; s.graphics.quality = o[(o.indexOf(s.graphics.quality || 'auto') + 1) % o.length]; g.ui.toast('Graphics: ' + s.graphics.quality.toUpperCase()); }
+      else if (v === 'gfxfx') { s.graphics = s.graphics || {}; s.graphics.effects = s.graphics.effects === false; }
       else if (v === 'vib') s.vibration = !s.vibration;
       else if (v === 'asave') s.autosave = !s.autosave;
       else if (v === 'rmotion') { s.reducedMotion = !s.reducedMotion; g.audio.setReducedMotion(s.reducedMotion); if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('reduced-motion', !!s.reducedMotion); }
