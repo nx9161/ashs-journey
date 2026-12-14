@@ -122,6 +122,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: resolve Chrome for the real-browser checks (C01 in rejuv-phase2/3)
+        run: |
+          for c in google-chrome google-chrome-stable chromium chromium-browser; do
+            p=$(command -v "$c" || true)
+            if [ -n "$p" ]; then echo "CHROME_BIN=$p" >> "$GITHUB_ENV"; echo "chrome found: $p"; "$p" --version || true; break; fi
+          done
+          ls -la dist/standalone.html
       - name: checks fleet — game suites (hard gate)
         run: node tests/run-checks.mjs suites
 
