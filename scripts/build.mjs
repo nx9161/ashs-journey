@@ -959,11 +959,11 @@ async function main() {
     guestJs = buildGameJs({ edition: 'guest' });
     zeroNetworkGate(guestJs, 'guest');
     const ghash = crypto.createHash('sha256').update(guestJs).digest('hex');
-    console.log('game.js (guest, auth stripped): ' + guestJs.length + ' bytes, contentHash ' + ghash.slice(0, 16) + '...');
+    console.log('game.js (guest, auth stripped): ' + Buffer.byteLength(guestJs) + ' bytes, contentHash ' + ghash.slice(0, 16) + '...');
     const standalone = shellHtml({ gameJs: guestJs, inline: true })
       .replace('</body>', '<!-- contentHash:' + ghash + ' -->\n</body>');
     fs.writeFileSync(path.join(ROOT, 'dist', 'standalone.html'), standalone);
-    console.log('dist/standalone.html: ' + standalone.length + ' bytes (zero-network gate: PASS)');
+    console.log('dist/standalone.html: ' + Buffer.byteLength(standalone) + ' bytes (zero-network gate: PASS)');
   }
 
   if (want('personal')) {
@@ -973,12 +973,12 @@ async function main() {
     personalJs = buildGameJs({ edition: 'personal' });
     zeroNetworkGate(personalJs, 'personal');
     const phash = crypto.createHash('sha256').update(personalJs).digest('hex');
-    console.log('game.js (personal, auth stripped + marker): ' + personalJs.length + ' bytes, contentHash ' + phash.slice(0, 16) + '...');
+    console.log('game.js (personal, auth stripped + marker): ' + Buffer.byteLength(personalJs) + ' bytes, contentHash ' + phash.slice(0, 16) + '...');
     fs.writeFileSync(path.join(ROOT, 'personal', 'game.js'), personalJs);
     const personalHtml = shellHtml({ gameJs: null, inline: false })
       .replace('</body>', '<!-- contentHash:' + phash + ' -->\n</body>');
     fs.writeFileSync(path.join(ROOT, 'personal', 'index.html'), personalHtml);
-    console.log('personal/game.js + index.html: ' + (personalJs.length + personalHtml.length) + ' bytes (zero-network gate: PASS)');
+    console.log('personal/game.js + index.html: ' + (Buffer.byteLength(personalJs) + Buffer.byteLength(personalHtml)) + ' bytes (zero-network gate: PASS)');
     const deckP = buildAdminFiles('personal');
     fs.writeFileSync(path.join(ROOT, 'personal', 'admin.html'), deckP.html);
     fs.writeFileSync(path.join(ROOT, 'personal', 'admin.js'), deckP.js);
