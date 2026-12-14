@@ -100,3 +100,31 @@ Not proven: a save written by the live site's current build (sandbox cannot reac
 - Frame times: headless Chromium is vsync-pinned at 16.67 ms, so no real cost was measured.
 - GitHub social preview image can only be set in the repo settings UI.
 - Loading screen with a progress bar is not built.
+
+## Phase 1c: permissive player survey (correction received after PR #6 had already merged)
+A message relayed from another of the owner's chats asked for a candidate-by-candidate survey of permissive (MIT, BSD, Apache-2.0, zlib) HTML5 player shells and runtimes before merging PR #6, and adoption of the best fit unless every candidate cannot host this game. PR #6 (b5e795d) was already merged when that arrived, so this survey is retroactive. Licenses and dates below were read from the npm registry on 2026-12-14 (`registry.npmjs.org`, latest version metadata), not from the search summaries. The GitHub API refused repos not attached to this session, so repo-level facts for non-npm items come from search summaries and are marked as such.
+
+What the game already owns (checked in `src/engine`): its own fixed-step loop (`loop.mjs`), its own input with keyboard, touch D-pad and gamepad polling (`input.mjs`, `navigator.getGamepads`), WebAudio (`audio.mjs`), a Canvas 2D renderer (`render.mjs`), and DOM UI. Anything that also owns loop, input or rendering duplicates or conflicts with it.
+
+| Candidate | License (verified how) | Last publish | Class | Fits? | Reason |
+|---|---|---|---|---|---|
+| game-shell | MIT (npm) | 2015-10-12 | shell | No | Stale for 11 years. Takes over the frame loop and input events; the game has its own. Its fullscreen and pointer-lock wrappers are thin calls to browser APIs the adapter already uses. |
+| micro-game-shell | ISC (npm) | 2022-10-12 | shell | No | ISC is permissive but not in the owner's list. Timing, pointer lock, fullscreen and resize only, all already covered. |
+| js-gamepad-overlay | MIT (npm) | 2020-06-07 | touch overlay | No | The game already ships its own touch D-pad, A and B, wired into its edge-detected input. A second overlay would duplicate it and stale since 2020. |
+| gameinputjs | MIT (npm) | 2026-11-03 | gamepad input | No | Maintained, but `input.mjs` already polls the Gamepad API and maps pads. Adds weight, no missing feature. |
+| gamepadzilla | AGPL-3.0-or-later (npm) | 2025-01-02 | touch overlay | Excluded | AGPL is barred. |
+| melonJS | MIT (npm) | 2026-12-13 | engine | No | A game built to its API. Hosting this game means replacing its loop, renderer, input, scenes and audio, which is a rewrite. Forbidden by the mission. |
+| Phaser | MIT (npm) | 2026-12-10 | engine | No | Same reason. |
+| PixiJS | MIT (npm) | 2026-11-11 | renderer | No | Same reason, and a renderer swap. |
+| Excalibur | BSD-2-Clause (npm) | 2026-11-13 | engine | No | Same reason. |
+| LittleJS | MIT (npm) | 2026-12-03 | engine | No | Same reason. |
+| PlayCanvas | MIT (npm) | 2026-12-09 | engine | No | 3D-first engine, same reason. |
+| HTMLGameKit | MIT (npm) | 2026-10-16 | declarative game kit | No | Builds games from its own web components. Not a host for an existing game. |
+| love.js | MIT front end (search summary, unverified) | n/a | runtime | No | Runs LOVE (Lua) games. Cannot run a JavaScript game. |
+| Godot HTML5 shell, Emscripten shells | per their projects, not checked | n/a | export shells | No | Shells for Godot or C/C++ exports. Not applicable. |
+| EmulatorJS, RetroArch web | GPL-3.0 (known, not re-read this session) | n/a | emulator front ends | Excluded | GPL is barred, and they run ROM images. |
+
+Not read this session: Ruffle (Flash emulator, known to run SWF only), webrcade (emulator front end). Both are for formats this game does not use.
+
+Verdict: no permissive candidate can host this game as content. The engines and renderers would need the game rewritten, and the shells, overlays and input libraries cover only what the game already implements. Keeping the thin in-repo adapter (`src/game/player-shell.mjs`) is the decision under the correction's own condition. The checkable inputs are the table above and the game's `src/engine/input.mjs` and `loop.mjs`.
+Limit: this is a survey of the candidates I could name and check in one session, not a proof that no suitable player exists anywhere.
