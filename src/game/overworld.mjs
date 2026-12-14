@@ -19,6 +19,7 @@ import { JOHTO_NPCS, JOHTO_NPC_PATCHES } from '../data/story-johto.mjs';
 import { HOENN_NPCS, HOENN_NPC_PATCHES } from '../data/story-hoenn.mjs';
 import { SINNOH_NPCS, SINNOH_NPC_PATCHES } from '../data/story-sinnoh.mjs';
 import { weatherForMap, drawWeatherOverlay } from './weather.mjs';
+import { drawHdLight } from './hd-light.mjs';
 import { PARLEY_NPCS, parleyVisible, bondTrainerVariant, recordBattleBond } from './bonds.mjs';
 import { actorCharId, actorDirective, actorLifecycleMixin } from './actors.mjs';
 import { MOVES } from '../data/moves.mjs';
@@ -1646,6 +1647,8 @@ export class OverworldScene {
         c.fillRect(r.camX - T, r.camY - T, r.viewW + 2 * T, r.viewH + 2 * T);
       }
     }
+    // HD-2D light pass (src/game/hd-light.mjs): grade, vignette, cave torch.
+    drawHdLight(r, g, wPhase, this.map, this.player);
     // Stage H4a (ruling 4): the visual weather layer — the Premium+
     // atmosphere pass, drawn over the tinted world and under every
     // HUD/text draw below. Presentation only (src/game/weather.mjs):

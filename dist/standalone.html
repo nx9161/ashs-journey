@@ -203759,6 +203759,88 @@ function resolveFootPos(mapId, maps, pos) {
 }
 
 
+// ---- src/game/hd-light.mjs ----
+// hd-light.mjs — HD-2D light pass (presentation only).
+// One engine system every map inherits through its own flags (indoor, dark)
+// and the world phase; no map is edited. Drawn after the phase tint and
+// before the weather layer, so HUD and text are never graded.
+//   * warm grade: outdoors by day a faint sun warmth, indoors a lamp-lit warmth
+//   * edge vignette and a sky-lit top / shaded foreground, as stepped pixel
+//     bands (the art rules ban gradient APIs)
+//   * cave torch: maps flagged `dark` fall into stepped shade rings with a
+//     light radius around the player
+// Settings (state.settings.graphics, all optional, old saves need no
+// migration): quality 'auto' | 'high' | 'low', effects true | false.
+// Low quality and effects OFF draw nothing. Nothing here animates, so
+// Reduced Motion and photosensitivity are respected by construction.
+
+function hdQuality(g) {
+  const gs = (g.state && g.state.settings && g.state.settings.graphics) || {};
+  const q = gs.quality || 'auto';
+  if (q === 'high' || q === 'low') return q;
+  try {
+    const mem = (typeof navigator !== 'undefined' && navigator.deviceMemory) || 4;
+    const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4;
+    if (mem <= 2 || cores <= 2) return 'low';
+  } catch (e) { /* headless */ }
+  return 'high';
+}
+
+function hdEffectsOn(g) {
+  const gs = (g.state && g.state.settings && g.state.settings.graphics) || {};
+  return gs.effects !== false && hdQuality(g) === 'high';
+}
+
+// Stepped pixel bands, not smooth gradients: the art rules ban gradient and
+// glow API calls (verify-slice slop blacklist), and bands keep the pixel look.
+function hdVignetteBands(c, r) {
+  const x = r.camX, y = r.camY, w = r.viewW, h = r.viewH;
+  const bw = Math.round(Math.min(w, h) * 0.035);
+  c.fillStyle = 'rgba(8,6,20,0.07)';
+  for (let i = 1; i <= 6; i++) {
+    const t = i * bw;
+    c.fillRect(x, y, w, t);               // top
+    c.fillRect(x, y + h - t, w, t);       // bottom
+    c.fillRect(x, y + t, t, h - 2 * t);   // left
+    c.fillRect(x + w - t, y + t, t, h - 2 * t); // right
+  }
+  // Depth feel: sky-lit top, cooler shaded foreground, in two bands each.
+  c.fillStyle = 'rgba(255,238,190,0.04)';
+  c.fillRect(x, y, w, Math.round(h * 0.12)); c.fillRect(x, y, w, Math.round(h * 0.26));
+  c.fillStyle = 'rgba(24,28,70,0.05)';
+  c.fillRect(x, y + h - Math.round(h * 0.12), w, Math.round(h * 0.12));
+  c.fillRect(x, y + h - Math.round(h * 0.26), w, Math.round(h * 0.26));
+}
+
+function drawHdLight(r, g, phase, map, player) {
+  if (!hdEffectsOn(g)) return;
+  const c = r.ctx;
+  if (!c || !map || !c.fillRect || !c.arc || !c.beginPath) return; // limited (headless) context
+  const T = 16;
+  const x0 = r.camX - T, y0 = r.camY - T;
+  const w = r.viewW + 2 * T, h = r.viewH + 2 * T;
+  const indoor = !!map.indoor, dark = !!map.dark;
+  if (dark) {
+    // Cave torch: four stepped rings of shade, light on the player.
+    if (player) {
+      const cx = player.px + T / 2, cy = player.py + T / 2;
+      c.fillStyle = 'rgba(6,6,16,0.14)';
+      for (let i = 0; i < 4; i++) {
+        c.beginPath();
+        c.rect(x0, y0, w, h);
+        c.arc(cx, cy, 44 + i * 26, 0, Math.PI * 2, true);
+        c.fill('evenodd');
+      }
+    }
+  } else if (indoor) {
+    c.fillStyle = 'rgba(255,200,130,0.07)'; c.fillRect(x0, y0, w, h);
+  } else if (phase === 'day') {
+    c.fillStyle = 'rgba(255,226,170,0.075)'; c.fillRect(x0, y0, w, h);
+  }
+  hdVignetteBands(c, r);
+}
+
+
 // ---- src/game/overworld.mjs ----
 // overworld.mjs — tile-map exploration: interpolated grid movement, tall-grass
 // encounters (rustle -> ! -> transition, 900ms per ADR-004), follower partner,
@@ -205383,6 +205465,8 @@ class OverworldScene {
         c.fillRect(r.camX - T, r.camY - T, r.viewW + 2 * T, r.viewH + 2 * T);
       }
     }
+    // HD-2D light pass (src/game/hd-light.mjs): grade, vignette, cave torch.
+    drawHdLight(r, g, wPhase, this.map, this.player);
     // Stage H4a (ruling 4): the visual weather layer — the Premium+
     // atmosphere pass, drawn over the tinted world and under every
     // HUD/text draw below. Presentation only (src/game/weather.mjs):
@@ -211366,9 +211450,9 @@ const PS_CSS = '' +
   '.ps-btn{font-family:inherit;font-size:14px;color:#f4f1e6;background:#2c3a63;border:2px solid #8d9bbf;border-radius:4px;padding:10px 16px;cursor:pointer;min-height:44px;min-width:44px}' +
   '.ps-btn:hover,.ps-btn:focus-visible{background:#3d4f88;outline:2px solid #f4d35e}' +
   '.ps-play{font-size:20px;padding:14px 44px}' +
-  '#ps-bar{position:fixed;top:max(6px,env(safe-area-inset-top,0px));right:max(6px,env(safe-area-inset-right,0px));z-index:40;display:flex;gap:4px;opacity:.82}' +
+  '#ps-bar{position:fixed;bottom:max(6px,env(safe-area-inset-bottom,0px));left:max(6px,env(safe-area-inset-left,0px));z-index:40;display:flex;gap:4px;opacity:.82}' +
   '#ps-bar .ps-btn{padding:4px 8px;font-size:14px;min-height:34px;min-width:34px}' +
-  '#ps-panel{position:fixed;top:48px;right:8px;z-index:41;background:#1b2236;border:2px solid #8d9bbf;border-radius:6px;padding:12px;color:#f4f1e6;font:14px PtGalmuri,monospace;width:min(300px,86vw)}' +
+  '#ps-panel{position:fixed;bottom:52px;left:8px;max-height:calc(100vh - 70px);overflow:auto;z-index:41;background:#1b2236;border:2px solid #8d9bbf;border-radius:6px;padding:12px;color:#f4f1e6;font:14px PtGalmuri,monospace;width:min(300px,86vw)}' +
   '#ps-panel.hide{display:none}#ps-panel h3{margin:0 0 8px;font-size:14px}.ps-row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}' +
   '.ps-slot{border-top:1px solid #3d4f88;padding-top:6px;margin-top:6px}.ps-msg{margin-top:8px;min-height:16px;color:#f4d35e}' +
   '#ps-bar.fs-hide{display:none}';
@@ -212427,6 +212511,8 @@ class Game {
       { label: 'Screen shake: ' + yn(s.shake), value: 'shake' },
       { label: 'Vibration: ' + yn(s.vibration), value: 'vib' },
       { label: 'Autosave: ' + yn(s.autosave), value: 'asave' },
+      { label: 'Graphics: ' + ((s.graphics && s.graphics.quality) || 'auto').toUpperCase(), value: 'gfx' },
+      { label: 'Lighting effects: ' + yn(!s.graphics || s.graphics.effects !== false), value: 'gfxfx' },
       { label: 'Reduced motion: ' + yn(s.reducedMotion), value: 'rmotion' },
       { label: 'Flip controls: ' + yn(s.controlsFlip), value: 'flip' },
       { label: 'Controls — remap keys', value: 'controls' },
@@ -212457,6 +212543,8 @@ class Game {
       else if (v === 'diff') { g.openDifficultyMenu(); return; }
       else if (v === 'hrules') { g.openHouseRulesMenu(); return; }
       else if (v === 'shake') s.shake = !s.shake; else if (v === 'ctlop') { s.controlsOpacity = (s.controlsOpacity || 1) <= 0.4 ? 1 : Math.round(((s.controlsOpacity || 1) - 0.15) * 100) / 100; if (typeof document !== 'undefined') document.documentElement.style.setProperty('--ctlop', s.controlsOpacity); }
+      else if (v === 'gfx') { s.graphics = s.graphics || {}; const o = ['auto', 'high', 'low']; s.graphics.quality = o[(o.indexOf(s.graphics.quality || 'auto') + 1) % o.length]; g.ui.toast('Graphics: ' + s.graphics.quality.toUpperCase()); }
+      else if (v === 'gfxfx') { s.graphics = s.graphics || {}; s.graphics.effects = s.graphics.effects === false; }
       else if (v === 'vib') s.vibration = !s.vibration;
       else if (v === 'asave') s.autosave = !s.autosave;
       else if (v === 'rmotion') { s.reducedMotion = !s.reducedMotion; g.audio.setReducedMotion(s.reducedMotion); if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('reduced-motion', !!s.reducedMotion); }
@@ -214011,6 +214099,6 @@ if (typeof Game !== 'undefined') Object.assign(Game.prototype, {
 });
 
 </script>
-<!-- contentHash:cbcdc39d840bdad581c640cce348638aaabb822726c300101170463b5452461a -->
+<!-- contentHash:e97ffdc538abd73883fa5e37d545b50e379bf990dc0d80b49b6bfdc126c50293 -->
 </body>
 </html>
