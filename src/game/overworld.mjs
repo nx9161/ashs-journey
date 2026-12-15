@@ -1648,7 +1648,7 @@ export class OverworldScene {
       }
     }
     // HD-2D light pass (src/game/hd-light.mjs): grade, vignette, cave torch.
-    drawHdLight(r, g, wPhase, this.map, this.player);
+    drawHdLight(r, g, wPhase, this.map, this.player, this);
     // Stage H4a (ruling 4): the visual weather layer — the Premium+
     // atmosphere pass, drawn over the tinted world and under every
     // HUD/text draw below. Presentation only (src/game/weather.mjs):
