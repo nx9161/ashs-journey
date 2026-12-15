@@ -50,6 +50,36 @@ function hdVignetteBands(c, r) {
   c.fillRect(x, y + h - Math.round(h * 0.26), w, Math.round(h * 0.26));
 }
 
+// Look presets: a global colour treatment over the finished world layer
+// (HUD and text draw after it and stay untouched). Each pass is one flat
+// full-view fill with a canvas blend mode, no gradient APIs, no per-tile cost.
+//   classic    : the original palette, nothing drawn
+//   hd         : saturation lift, the default
+//   vivid      : stronger saturation, cooler shadows
+//   storybook  : gentle saturation, warm soft-light wash
+export const LOOKS = {
+  classic: [],
+  hd: [['saturation', 'rgba(255,0,0,0.16)']],
+  vivid: [['saturation', 'rgba(255,0,0,0.30)'], ['soft-light', 'rgba(70,90,200,0.14)']],
+  storybook: [['saturation', 'rgba(255,0,0,0.08)'], ['soft-light', 'rgba(255,190,120,0.26)']],
+};
+export const LOOK_ORDER = ['hd', 'vivid', 'storybook', 'classic'];
+export function hdLook(g) {
+  const gs = (g.state && g.state.settings && g.state.settings.graphics) || {};
+  return LOOKS[gs.look] ? gs.look : 'hd';
+}
+function drawLook(c, g, x0, y0, w, h) {
+  const passes = LOOKS[hdLook(g)];
+  if (!passes.length) return;
+  const prev = c.globalCompositeOperation;
+  for (const [mode, col] of passes) {
+    c.globalCompositeOperation = mode;
+    c.fillStyle = col;
+    c.fillRect(x0, y0, w, h);
+  }
+  c.globalCompositeOperation = prev || 'source-over';
+}
+
 // Night glow: stepped warm discs on lamp-like tiles. Evening and night
 // outdoors, and always in dark caves (worldPhase pins caves to 'day').
 const GLOW_KINDS = { lamp: 1, lanternpost: 1, cavelantern: 1 };
@@ -98,6 +128,7 @@ export function drawHdLight(r, g, phase, map, player, ow) {
   } else if (phase === 'day') {
     c.fillStyle = 'rgba(255,226,170,0.075)'; c.fillRect(x0, y0, w, h);
   }
+  drawLook(c, g, x0, y0, w, h);
   drawLampGlow(c, g, ow, phase, dark, indoor, x0, y0, w, h, T);
   hdVignetteBands(c, r);
 }

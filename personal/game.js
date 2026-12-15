@@ -203185,6 +203185,36 @@ function hdVignetteBands(c, r) {
   c.fillRect(x, y + h - Math.round(h * 0.26), w, Math.round(h * 0.26));
 }
 
+// Look presets: a global colour treatment over the finished world layer
+// (HUD and text draw after it and stay untouched). Each pass is one flat
+// full-view fill with a canvas blend mode, no gradient APIs, no per-tile cost.
+//   classic    : the original palette, nothing drawn
+//   hd         : saturation lift, the default
+//   vivid      : stronger saturation, cooler shadows
+//   storybook  : gentle saturation, warm soft-light wash
+const LOOKS = {
+  classic: [],
+  hd: [['saturation', 'rgba(255,0,0,0.16)']],
+  vivid: [['saturation', 'rgba(255,0,0,0.30)'], ['soft-light', 'rgba(70,90,200,0.14)']],
+  storybook: [['saturation', 'rgba(255,0,0,0.08)'], ['soft-light', 'rgba(255,190,120,0.26)']],
+};
+const LOOK_ORDER = ['hd', 'vivid', 'storybook', 'classic'];
+function hdLook(g) {
+  const gs = (g.state && g.state.settings && g.state.settings.graphics) || {};
+  return LOOKS[gs.look] ? gs.look : 'hd';
+}
+function drawLook(c, g, x0, y0, w, h) {
+  const passes = LOOKS[hdLook(g)];
+  if (!passes.length) return;
+  const prev = c.globalCompositeOperation;
+  for (const [mode, col] of passes) {
+    c.globalCompositeOperation = mode;
+    c.fillStyle = col;
+    c.fillRect(x0, y0, w, h);
+  }
+  c.globalCompositeOperation = prev || 'source-over';
+}
+
 // Night glow: stepped warm discs on lamp-like tiles. Evening and night
 // outdoors, and always in dark caves (worldPhase pins caves to 'day').
 const GLOW_KINDS = { lamp: 1, lanternpost: 1, cavelantern: 1 };
@@ -203233,6 +203263,7 @@ function drawHdLight(r, g, phase, map, player, ow) {
   } else if (phase === 'day') {
     c.fillStyle = 'rgba(255,226,170,0.075)'; c.fillRect(x0, y0, w, h);
   }
+  drawLook(c, g, x0, y0, w, h);
   drawLampGlow(c, g, ow, phase, dark, indoor, x0, y0, w, h, T);
   hdVignetteBands(c, r);
 }
@@ -211909,6 +211940,7 @@ class Game {
       { label: 'Vibration: ' + yn(s.vibration), value: 'vib' },
       { label: 'Autosave: ' + yn(s.autosave), value: 'asave' },
       { label: 'Graphics: ' + ((s.graphics && s.graphics.quality) || 'auto').toUpperCase(), value: 'gfx' },
+      { label: 'Look: ' + ((s.graphics && s.graphics.look) || 'hd').toUpperCase(), value: 'gfxlook' },
       { label: 'Lighting effects: ' + yn(!s.graphics || s.graphics.effects !== false), value: 'gfxfx' },
       { label: 'Reduced motion: ' + yn(s.reducedMotion), value: 'rmotion' },
       { label: 'Flip controls: ' + yn(s.controlsFlip), value: 'flip' },
@@ -211941,6 +211973,7 @@ class Game {
       else if (v === 'hrules') { g.openHouseRulesMenu(); return; }
       else if (v === 'shake') s.shake = !s.shake; else if (v === 'ctlop') { s.controlsOpacity = (s.controlsOpacity || 1) <= 0.4 ? 1 : Math.round(((s.controlsOpacity || 1) - 0.15) * 100) / 100; if (typeof document !== 'undefined') document.documentElement.style.setProperty('--ctlop', s.controlsOpacity); }
       else if (v === 'gfx') { s.graphics = s.graphics || {}; const o = ['auto', 'high', 'low']; s.graphics.quality = o[(o.indexOf(s.graphics.quality || 'auto') + 1) % o.length]; g.ui.toast('Graphics: ' + s.graphics.quality.toUpperCase()); }
+      else if (v === 'gfxlook') { s.graphics = s.graphics || {}; const o = ['hd', 'vivid', 'storybook', 'classic']; s.graphics.look = o[(o.indexOf(s.graphics.look || 'hd') + 1) % o.length]; g.ui.toast('Look: ' + s.graphics.look.toUpperCase()); }
       else if (v === 'gfxfx') { s.graphics = s.graphics || {}; s.graphics.effects = s.graphics.effects === false; }
       else if (v === 'vib') s.vibration = !s.vibration;
       else if (v === 'asave') s.autosave = !s.autosave;
