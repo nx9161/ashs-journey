@@ -14,8 +14,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 function stubCtx() {
   const ops = [];
   return {
-    ops, fillStyle: '',
-    fillRect(x, y, w, h) { ops.push({ op: 'rect', x, y, w, h, fs: this.fillStyle }); },
+    ops, fillStyle: '', globalCompositeOperation: 'source-over',
+    fillRect(x, y, w, h) { ops.push({ op: 'rect', x, y, w, h, fs: this.fillStyle, gco: this.globalCompositeOperation }); },
     beginPath() {}, rect() {},
     arc(x, y, rad) { ops.push({ op: 'arc', x, y, rad, fs: this.fillStyle }); },
     fill() {},
@@ -67,5 +67,20 @@ const glowArcs = (c) => c.ops.filter((o) => o.op === 'arc' && o.rad <= 22);
   const src = fs.readFileSync(path.join(ROOT, 'src/game/hd-light.mjs'), 'utf8').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
   ok(!/createLinearGradient|createRadialGradient|shadowBlur/.test(src), 'no gradient or shadowBlur API calls');
 }
+// ---- Look presets ----
+const blend = (c, mode) => c.ops.filter((o) => o.op === 'rect' && o.gco === mode);
+for (const [look, modes] of [['hd', ['saturation']], ['vivid', ['saturation', 'soft-light']], ['storybook', ['saturation', 'soft-light']]]) {
+  const c = stubCtx(); drawHdLight(R(c), G({ look }), 'day', { indoor: false, dark: false }, null, OW);
+  ok(modes.every((m) => blend(c, m).length === 1), 'look ' + look + ' draws one pass per blend mode (' + modes.join(', ') + ')');
+  ok(c.globalCompositeOperation === 'source-over', 'look ' + look + ' restores source-over');
+}
+{ const c = stubCtx(); drawHdLight(R(c), G({ look: 'classic' }), 'day', { indoor: false, dark: false }, null, OW);
+  ok(blend(c, 'saturation').length === 0 && blend(c, 'soft-light').length === 0, 'classic look draws no blend passes'); }
+{ const c = stubCtx(); drawHdLight(R(c), G(), 'day', { indoor: false, dark: false }, null, OW);
+  ok(blend(c, 'saturation').length === 1, 'default look is hd (one saturation pass)'); }
+{ const c = stubCtx(); drawHdLight(R(c), G({ look: 'nonsense' }), 'day', { indoor: false, dark: false }, null, OW);
+  ok(blend(c, 'saturation').length === 1, 'unknown look falls back to hd'); }
+{ const c = stubCtx(); drawHdLight(R(c), G({ effects: false, look: 'vivid' }), 'day', { indoor: false, dark: false }, null, OW);
+  ok(c.ops.length === 0, 'effects OFF also disables the look'); }
 console.log('hd-light-checks: ' + pass + '/' + (pass + fail) + ' passed');
 process.exit(fail ? 1 : 0);
