@@ -1,8 +1,11 @@
 # GitHub Pages — the public play address (owner order 2026-11-11: Pages
 # instead of Vercel, whose production provisioning keeps failing).
-# Publishes the GUEST edition: dist/standalone.html (single self-contained
-# file, auth compiled out, zero network) as index.html — the canonical
-# shipped game. (The vercel build target was retired 2026-11-12; the only
+# Publishes the GUEST edition as the WEB edition (Lighthouse pass,
+# 2026-12-15): dist/web/index.html is a light Play gate that paints at
+# once, then fetches the guest game JS + CSS as hashed files and runs the
+# game on the first touch/key or PLAY. The game code is byte-identical to
+# dist/standalone.html, which is still built and stays the canonical
+# single-file offline copy. (The vercel build target was retired 2026-11-12; the only
 # other target, the ADR-012 personal edition, is not built here.) Pages is
 # static-only, so this edition plays guest with local saves.
 name: pages
@@ -30,12 +33,15 @@ jobs:
           node scripts/pack-manifest.mjs
           node scripts/art-gate.mjs
           node tests/seasons-checks.mjs
-      - name: Build guest edition
-        run: node scripts/build.mjs --target=guest
+      - name: Build guest + web editions
+        run: node scripts/build.mjs --target=guest --target=web
+      - name: Web edition checks
+        run: node tests/web-edition-checks.mjs
       - name: Stage Pages artifact
         run: |
           mkdir -p _site
-          cp dist/standalone.html _site/index.html
+          cp dist/web/* _site/
+          cp dist/standalone.html _site/standalone.html
           cp assets/social/cover.png _site/cover.png
       - uses: actions/upload-pages-artifact@v3
         with:

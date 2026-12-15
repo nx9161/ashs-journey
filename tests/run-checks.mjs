@@ -60,6 +60,7 @@ const GROUPS = {
     T('sinnoh-story-checks.mjs'), T('talk-trainer-checks.mjs'),
     T('title-guard-checks.mjs'),
     T('viewport-matrix-checks.mjs'),
+    T('web-edition-checks.mjs'),
     T('campaign-smoke.mjs'), T('audit-headless.mjs'),
   ],
   audits: [
