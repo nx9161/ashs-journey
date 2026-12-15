@@ -96,7 +96,7 @@ Not proven: a save written by the live site's current build (sandbox cannot reac
 5. HD scope cut to the light pass (see Phase 2a). Battle parallax, hit stop, night glow, new particles and UI restyle are not built.
 
 ## Open items at the end of this run
-- Live site vs main hash (owner command: `curl -s https://nx9161.github.io/ashs-journey/ | sha256sum`, compare with a fresh `node scripts/build.mjs --target=guest` of main).
+- (closed 2026-12-15, see Live verification below) Live site vs main hash.
 - Frame times: headless Chromium is vsync-pinned at 16.67 ms, so no real cost was measured.
 - GitHub social preview image can only be set in the repo settings UI.
 - Loading screen with a progress bar is not built.
@@ -128,3 +128,8 @@ Not read this session: Ruffle (Flash emulator, known to run SWF only), webrcade 
 
 Verdict: no permissive candidate can host this game as content. The engines and renderers would need the game rewritten, and the shells, overlays and input libraries cover only what the game already implements. Keeping the thin in-repo adapter (`src/game/player-shell.mjs`) is the decision under the correction's own condition. The checkable inputs are the table above and the game's `src/engine/input.mjs` and `loop.mjs`.
 Limit: this is a survey of the candidates I could name and check in one session, not a proof that no suitable player exists anywhere.
+
+## Live verification (2026-12-15, verified)
+The owner's environment allowed `nx9161.github.io` on this date. Method: `curl` the live page, SHA-256 it, then build main at d399827 with `node scripts/build.mjs --target=guest` (the target `pages.yml` uses) and SHA-256 `dist/standalone.html`.
+Result: both are 9,833,768 bytes with SHA-256 eaa224a3e1ac0c874ba8cf678687cd1b640a51da94582490109820510c895cf1, HTTP 200. The live site is byte-identical to a fresh guest build of main, which includes the player shell, the light pass, the no-cheat release build and the sprite packing. That is 78.2% of the 12,582,912 byte cap. GitHub CI on main: deploy, build, build-verify, suites, audits, track-b and triage all success.
+Still unverified: frame times on real hardware, and a scripted playthrough against the live URL.
