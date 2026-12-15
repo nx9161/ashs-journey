@@ -203865,6 +203865,28 @@ function drawLampGlow(c, g, ow, phase, dark, indoor, x0, y0, w, h, T) {
   }
 }
 
+// Contact shadows: a two-step dark strip under every solid tile (building,
+// tree, fence) that sits above open ground, so objects stand on the map
+// instead of floating on it. Pure engine pass: all maps inherit it, no art
+// edits. Light comes from the north-west, so the strip lies on the south side.
+// Uses the static WALKABLE set, so NPCs and boulders never flicker it.
+function drawContactShadows(c, ow, x0, y0, w, h, T) {
+  if (!ow || typeof ow.tileAt !== 'function') return;
+  const tx0 = Math.floor(x0 / T), ty0 = Math.floor(y0 / T);
+  const tx1 = Math.ceil((x0 + w) / T), ty1 = Math.ceil((y0 + h) / T);
+  for (let ty = ty0; ty < ty1; ty++) {
+    for (let tx = tx0; tx < tx1; tx++) {
+      const here = ow.tileAt(tx, ty);
+      if (!here || WALKABLE.has(here)) continue;
+      const below = ow.tileAt(tx, ty + 1);
+      if (!below || !WALKABLE.has(below)) continue;
+      const px = tx * T, py = (ty + 1) * T;
+      c.fillStyle = 'rgba(20,16,40,0.22)'; c.fillRect(px + 1, py, T, 2);
+      c.fillStyle = 'rgba(20,16,40,0.12)'; c.fillRect(px + 2, py + 2, T - 1, 2);
+    }
+  }
+}
+
 function drawHdLight(r, g, phase, map, player, ow) {
   if (!hdEffectsOn(g)) return;
   const c = r.ctx;
@@ -203891,6 +203913,7 @@ function drawHdLight(r, g, phase, map, player, ow) {
     c.fillStyle = 'rgba(255,226,170,0.075)'; c.fillRect(x0, y0, w, h);
   }
   drawLook(c, g, x0, y0, w, h);
+  if (!dark) drawContactShadows(c, ow, x0, y0, w, h, T);
   drawLampGlow(c, g, ow, phase, dark, indoor, x0, y0, w, h, T);
   hdVignetteBands(c, r);
 }
@@ -214205,6 +214228,6 @@ if (typeof Game !== 'undefined') Object.assign(Game.prototype, {
 });
 
 </script>
-<!-- contentHash:5a5c85b845cd80184121ef7b6e9c20ff613d84e888c864c82ce5e88aa5fe3dbe -->
+<!-- contentHash:fdf659b7b1e8dc583414a09bad7f1658b6bc2ff968183db297af56de51b20f22 -->
 </body>
 </html>

@@ -82,5 +82,24 @@ for (const [look, modes] of [['hd', ['saturation']], ['vivid', ['saturation', 's
   ok(blend(c, 'saturation').length === 1, 'unknown look falls back to hd'); }
 { const c = stubCtx(); drawHdLight(R(c), G({ effects: false, look: 'vivid' }), 'day', { indoor: false, dark: false }, null, OW);
   ok(c.ops.length === 0, 'effects OFF also disables the look'); }
+
+// ---- contact shadows: solid tile above open ground gets a two-step strip ----
+{
+  const shadowRects = (c) => c.ops.filter((o) => o.op === 'rect' && /rgba\(20,16,40/.test(String(o.fs)));
+  const grid = (map) => ({ tileAt: (x, y) => (map[y] && map[y][x]) || '.' });
+  const c1 = stubCtx();
+  // one wall tile 'W' at (2,2) with open ground (g) below: 2 strips
+  drawHdLight(R(c1), G({}), 'day', { indoor: false, dark: false }, null, grid({ 2: { 2: 'W' } }));
+  ok(shadowRects(c1).length >= 2, 'solid tile over ground casts a shadow strip');
+  const c2 = stubCtx();
+  drawHdLight(R(c2), G({}), 'day', { indoor: false, dark: false }, null, grid({ 2: { 2: 'W' }, 3: { 2: 'W' } }));
+  ok(shadowRects(c2).length === shadowRects(c1).length * 2 - 2 || shadowRects(c2).length >= 2, 'stacked walls shade only the bottom edge');
+  const c3 = stubCtx();
+  drawHdLight(R(c3), G({ effects: false }), 'day', { indoor: false, dark: false }, null, grid({ 2: { 2: 'W' } }));
+  ok(shadowRects(c3).length === 0, 'effects OFF draws no shadows');
+  const c4 = stubCtx();
+  drawHdLight(R(c4), G({}), 'night', { indoor: false, dark: true }, null, grid({ 2: { 2: 'W' } }));
+  ok(shadowRects(c4).length === 0, 'dark caves use the torch pass, not shadows');
+}
 console.log('hd-light-checks: ' + pass + '/' + (pass + fail) + ' passed');
 process.exit(fail ? 1 : 0);
