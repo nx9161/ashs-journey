@@ -29,3 +29,13 @@ The Cycles CPU render of the lamp takes about one second at 256x256.
 - $0: Blender and the bpy module are free (GPL tool, outputs are not covered by the GPL). Nothing from Blender is distributed in the game.
 - Every asset gets a provenance line in `assets/sprites/PROVENANCE-blender.md`: scene script, date, palette file, tool versions.
 - Final rows must pass `node scripts/art-gate.mjs` and `node scripts/budgets-check.mjs` (at most 16 colours per entry, within the bundle cap).
+
+## Title keyart attempt (2026-12-15): not adopted
+
+`render_title.py` builds a sunset landscape with a traveller and a companion from primitives.
+Rendered at 512x384 it is acceptable. Downsampled to the game's 64x48 with a 16 colour limit
+(`pixelize.py`), the figures dissolve into 2 to 3 pixel blobs and the sky loses its banding, so
+the result is clearly worse than the hand-authored `title-keyart` already in the game.
+Decision: the existing keyart stays. Blender renders only pay off for assets with room for
+detail (32 px and up, battle sprites, cutscene panels), not for a 64x48 whole-scene image.
+Also fixed here: `pixelize.py` crashed with more than 14 colours (letter pool too short).

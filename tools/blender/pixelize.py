@@ -50,7 +50,7 @@ if PAL:
 q = rgb.quantize(colors=N, method=Image.Quantize.MEDIANCUT)
 qp = q.getpalette()
 used = sorted(set(q.get_flattened_data() if hasattr(q, 'get_flattened_data') else q.getdata()))
-letters = 'tmgeabcdfhijkl'
+letters = 'tmgeabcdfhijklnopqrsuvwxyz'
 pal = {}
 idx = {}
 for n, u in enumerate(used):
