@@ -9,6 +9,10 @@ All notable changes to Kian's Journey. Dates are 2026.
 - HD light pass: warm grade, edge vignette, sky-lit top and shaded foreground, and a cave torch ring, applied to every map through its own flags. Options gain Graphics AUTO / HIGH / LOW and Lighting effects ON / OFF.
 - Hard gates: `audit-save-slot-calls`, `audit-species-count`, `audit-internal-names` (ratchet), `audit-release-census`; `verify-slice` joins the hard gate list.
 
+- Night lamp glow on lamp, lantern-post and cave-lantern tiles.
+- Global Look presets (HD default, Vivid, Storybook, Classic) in Options.
+- Frame-time readout: add `#fps` to the page address to show fps, average and worst frame time. Inert otherwise, no network.
+
 ### Changed
 - Release builds no longer contain the debug Cheat Terminal. `node scripts/build.mjs --dev` keeps it for development.
 - Sprite data is packed with lossless run-length coding: the guest bundle went from 12,209,479 to 9,832,035 bytes (78.1 percent of the 12 MB cap).
