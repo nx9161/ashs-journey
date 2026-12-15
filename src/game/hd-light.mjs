@@ -50,7 +50,30 @@ function hdVignetteBands(c, r) {
   c.fillRect(x, y + h - Math.round(h * 0.26), w, Math.round(h * 0.26));
 }
 
-export function drawHdLight(r, g, phase, map, player) {
+// Night glow: stepped warm discs on lamp-like tiles. Evening and night
+// outdoors, and always in dark caves (worldPhase pins caves to 'day').
+const GLOW_KINDS = { lamp: 1, lanternpost: 1, cavelantern: 1 };
+function drawLampGlow(c, g, ow, phase, dark, indoor, x0, y0, w, h, T) {
+  if (!ow || typeof ow.tileAt !== 'function' || !g || typeof g.tileKind !== 'function') return;
+  if (!(dark || (!indoor && phase !== 'day'))) return;
+  const tx0 = Math.floor(x0 / T), ty0 = Math.floor(y0 / T);
+  const tx1 = Math.ceil((x0 + w) / T), ty1 = Math.ceil((y0 + h) / T);
+  for (let ty = ty0; ty < ty1; ty++) {
+    for (let tx = tx0; tx < tx1; tx++) {
+      const ch = ow.tileAt(tx, ty);
+      if (!ch || !GLOW_KINDS[g.tileKind(ch)]) continue;
+      const cx = tx * T + T / 2, cy = ty * T + T / 2 - 2;
+      c.fillStyle = 'rgba(255,196,96,0.09)';
+      for (let i = 0; i < 3; i++) {
+        c.beginPath(); c.arc(cx, cy, 8 + i * 7, 0, Math.PI * 2); c.fill();
+      }
+      c.fillStyle = 'rgba(255,230,160,0.3)';
+      c.fillRect(cx - 1, cy - 2, 3, 3);
+    }
+  }
+}
+
+export function drawHdLight(r, g, phase, map, player, ow) {
   if (!hdEffectsOn(g)) return;
   const c = r.ctx;
   if (!c || !map || !c.fillRect || !c.arc || !c.beginPath) return; // limited (headless) context
@@ -75,5 +98,6 @@ export function drawHdLight(r, g, phase, map, player) {
   } else if (phase === 'day') {
     c.fillStyle = 'rgba(255,226,170,0.075)'; c.fillRect(x0, y0, w, h);
   }
+  drawLampGlow(c, g, ow, phase, dark, indoor, x0, y0, w, h, T);
   hdVignetteBands(c, r);
 }
