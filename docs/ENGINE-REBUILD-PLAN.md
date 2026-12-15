@@ -78,7 +78,14 @@ Each phase ends with full gates green on the merged tree, a PR, CI green, and a 
 - Live proof: fresh `node scripts/build.mjs --target=guest` of main hashed against the live page.
 - Headless Chromium is vsync-pinned, so performance claims come only from the owner's real devices.
 
-## 9. Open decisions for the owner
+## 9. Owner decisions (answered 2026-12-15)
+
+1. Scope: full port to an engine (option B). Library: PixiJS if it fits the bundle. Priority: lighting and effects first. Test edits for internal names: no.
+2. Conflict I found and how I resolve it. Option B as written replaces the loop, input, audio and scene layers, but 71 suites import and pin those modules, and the owner's rule forbids editing tests. Both cannot hold. Ruling (recorded as a decision under the owner's decision rules): do the port as a staged replacement. Each engine layer (renderer first, then loop and input, then audio) is replaced behind the same module interface the tests already call, one layer per PR, with the old implementation kept until the new one passes every gate. PixiJS is a renderer, not a full engine, so it covers the first layer only; if a later layer cannot keep the interface, that layer stays as is and the reason is recorded.
+3. First build order is therefore E0 (frame-time overlay), E1 (seam behind `rr`), E2 (PixiJS backend in parity mode), E3 (lighting), E4 (effects). The art upgrade runs in parallel batches.
+4. Still open, defaults applied until the owner says otherwise: bundle up to 90 percent of the cap, devices to be named for frame-time measurement, v1.0.0 only after every line in section 1 is green.
+
+## 10. Original open decisions (for the record)
 
 1. Scope: option A (renderer behind a flag), or B (full port onto an engine)?
 2. Library: PixiJS if it fits the bundle, or my own small WebGL backend from the start?
