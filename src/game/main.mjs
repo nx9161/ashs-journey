@@ -113,8 +113,20 @@ export class Game {
 
   buildSprites() {
     // Wave 3: real ART data replaces the forge placeholders (README wiring handoff).
+    // Lighthouse pass (2026-12-15): battle art is rasterized ON FIRST USE,
+    // not for every species at boot. Eager rasterization of all species'
+    // canvases was ~1.7 s of main-thread work before the title screen.
+    // Each key is a self-replacing getter, so reads (`cache[id]`, `id in
+    // cache`, Object.keys) behave exactly like the eager table; the first
+    // read builds and stores the same speciesBattleArt() result.
+    const cache = this.spriteCache;
+    const settle = (id, v) => Object.defineProperty(cache, id, { value: v, writable: true, configurable: true, enumerable: true });
     for (const id of Object.keys(SPECIES)) {
-      this.spriteCache[id] = speciesBattleArt(doc, id, SPECIES[id]);
+      Object.defineProperty(cache, id, {
+        configurable: true, enumerable: true,
+        get() { const art = speciesBattleArt(doc, id, SPECIES[id]); settle(id, art); return art; },
+        set(v) { settle(id, v); },
+      });
     }
     this.playerSprites = {
       down: ashFrames(doc, 'down'),
@@ -1153,11 +1165,18 @@ export class Game {
 
 // Bootstrap (browser). Headless harness imports Game directly.
 if (typeof window !== 'undefined') {
-  window.addEventListener('DOMContentLoaded', () => {
+  const bootstrap = () => {
     const canvas = document.getElementById('game');
     const game = new Game(canvas);
     window.__game = game; // __DEBUG__ (stripped from prod bundle by build.mjs)
     game.boot();
     attachPlayerShell(game);
-  });
+  };
+  // Web edition (scripts/build.mjs --target=web): the page loads this
+  // bundle after DOMContentLoaded has already fired and sets
+  // window.__KIAN_DEFERRED, so boot runs straight away. Every other
+  // context (standalone file, personal edition, headless rigs) keeps the
+  // DOMContentLoaded path unchanged.
+  if (window.__KIAN_DEFERRED) bootstrap();
+  else window.addEventListener('DOMContentLoaded', bootstrap);
 }

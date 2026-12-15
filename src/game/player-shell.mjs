@@ -171,5 +171,9 @@ export function attachPlayerShell(game) {
   // ---- gamepad notices ------------------------------------------------------
   window.addEventListener('gamepadconnected', () => { try { game.ui.toast('Gamepad connected.'); } catch (e) { /* ignore */ } });
   window.addEventListener('gamepaddisconnected', () => { try { game.ui.toast('Gamepad disconnected.'); } catch (e) { /* ignore */ } });
+  // Web edition: the page's own Play gate (same plate, shown before this
+  // bundle loads) already took the player's Play press, so start at once
+  // instead of asking a second time.
+  if (window.__KIAN_PLAY) { window.__KIAN_PLAY = false; start(); }
   return { start };
 }

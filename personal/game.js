@@ -1162,9 +1162,14 @@ class AudioEngine {
     if (this._unlocked) { this.resume(); return; }
     const Ctor = AC || (typeof AudioContext !== 'undefined' ? AudioContext
       : (typeof webkitAudioContext !== 'undefined' ? webkitAudioContext : null));
-    if (!Ctor) return; // headless: stay silent, never throw
+    // Web edition: the page's Play gate creates the context inside the
+    // player's tap (iOS only lets audio start within a gesture) before this
+    // bundle has loaded, and hands it over here.
+    const pre = !AC && typeof window !== 'undefined' ? window.__KIAN_AC : null;
+    if (!Ctor && !pre) return; // headless: stay silent, never throw
     try {
-      this.ctx = new Ctor();
+      if (pre) { window.__KIAN_AC = null; this.ctx = pre; if (pre.state === 'suspended' && pre.resume) pre.resume(); }
+      else this.ctx = new Ctor();
       this.master = this.ctx.createGain();
       this.master.gain.value = this.muted ? 0 : 1;
       this.musicBus = this.ctx.createGain();
@@ -210972,6 +210977,10 @@ function attachPlayerShell(game) {
   // ---- gamepad notices ------------------------------------------------------
   window.addEventListener('gamepadconnected', () => { try { game.ui.toast('Gamepad connected.'); } catch (e) { /* ignore */ } });
   window.addEventListener('gamepaddisconnected', () => { try { game.ui.toast('Gamepad disconnected.'); } catch (e) { /* ignore */ } });
+  // Web edition: the page's own Play gate (same plate, shown before this
+  // bundle loads) already took the player's Play press, so start at once
+  // instead of asking a second time.
+  if (window.__KIAN_PLAY) { window.__KIAN_PLAY = false; start(); }
   return { start };
 }
 
@@ -211065,8 +211074,20 @@ class Game {
 
   buildSprites() {
     // Wave 3: real ART data replaces the forge placeholders (README wiring handoff).
+    // Lighthouse pass (2026-12-15): battle art is rasterized ON FIRST USE,
+    // not for every species at boot. Eager rasterization of all species'
+    // canvases was ~1.7 s of main-thread work before the title screen.
+    // Each key is a self-replacing getter, so reads (`cache[id]`, `id in
+    // cache`, Object.keys) behave exactly like the eager table; the first
+    // read builds and stores the same speciesBattleArt() result.
+    const cache = this.spriteCache;
+    const settle = (id, v) => Object.defineProperty(cache, id, { value: v, writable: true, configurable: true, enumerable: true });
     for (const id of Object.keys(SPECIES)) {
-      this.spriteCache[id] = speciesBattleArt(doc, id, SPECIES[id]);
+      Object.defineProperty(cache, id, {
+        configurable: true, enumerable: true,
+        get() { const art = speciesBattleArt(doc, id, SPECIES[id]); settle(id, art); return art; },
+        set(v) { settle(id, v); },
+      });
     }
     this.playerSprites = {
       down: ashFrames(doc, 'down'),
@@ -212105,12 +212126,19 @@ class Game {
 
 // Bootstrap (browser). Headless harness imports Game directly.
 if (typeof window !== 'undefined') {
-  window.addEventListener('DOMContentLoaded', () => {
+  const bootstrap = () => {
     const canvas = document.getElementById('game');
     const game = new Game(canvas);
     game.boot();
     attachPlayerShell(game);
-  });
+  };
+  // Web edition (scripts/build.mjs --target=web): the page loads this
+  // bundle after DOMContentLoaded has already fired and sets
+  // window.__KIAN_DEFERRED, so boot runs straight away. Every other
+  // context (standalone file, personal edition, headless rigs) keeps the
+  // DOMContentLoaded path unchanged.
+  if (window.__KIAN_DEFERRED) bootstrap();
+  else window.addEventListener('DOMContentLoaded', bootstrap);
 }
 
 

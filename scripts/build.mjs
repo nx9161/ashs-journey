@@ -98,6 +98,18 @@ function fontFaceCss() {
     + face('PtPixel', 700, 'PtPixel-Bold.woff', 'woff');
 }
 const FONT_FACE_CSS = fontFaceCss();
+// The web edition's first screen needs only the Galmuri faces (the Play
+// plate); the PtPixel body faces travel in its game stylesheet.
+// They are registered through the FontFace API from a tiny head script, so
+// they are ready for the first paint without a stylesheet rule (the game
+// stylesheet still declares all four faces, exactly as the standalone file).
+function webFontScript() {
+  const b64 = (f) => fs.readFileSync(path.join(ROOT, 'assets', 'fonts', f)).toString('base64');
+  return '<script>(function(){var D=document;if(!window.FontFace||!D.fonts)return;' +
+    'function add(w,b){var s=atob(b),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);' +
+    'try{var f=new FontFace("PtGalmuri",a.buffer,{weight:w,style:"normal",display:"swap"});D.fonts.add(f);}catch(e){}}' +
+    'add("400","' + b64('Galmuri11.woff2') + '");add("700","' + b64('Galmuri11-Bold.woff2') + '");})();</script>\n';
+}
 
 function transform(src, file, opts) {
   opts = opts || {};
@@ -895,12 +907,96 @@ button:focus-visible{outline:2px solid #e8aa53;outline-offset:2px}
 `;
 
 
-function shellHtml({ gameJs, inline }) {
+// Favicon: a 32x32 pixel "K" (assets/social/favicon.png, original art),
+// embedded as a data URI so every build stays a zero-request file and the
+// browser's automatic /favicon.ico probe (a 404 logged to the console)
+// never fires.
+const FAVICON_LINK = '<link rel="icon" type="image/png" href="data:image/png;base64,' +
+  fs.readFileSync(path.join(ROOT, 'assets', 'social', 'favicon.png')).toString('base64') + '">\n';
+
+// ---- Web edition (Lighthouse pass, 2026-12-15) ----
+// The GitHub Pages site used to serve dist/standalone.html: one 9.7 MB file
+// that shows nothing until every byte has arrived and run (~12 s on a
+// mid-range phone). The web edition is the SAME guest game JS, served as
+// a separate file behind a light first screen:
+//   1. index.html paints the Play plate at once (the same plate the game's
+//      player shell shows; its CSS is mirrored below).
+//   2. After the first paint the game file downloads in the background.
+//   3. The game runs as soon as the player shows activity (moves the
+//      pointer, touches, presses a key) or presses PLAY. A PLAY press is
+//      remembered (window.__KIAN_PLAY) so the player shell starts at once
+//      instead of asking twice, and the AudioContext is created inside
+//      that press (window.__KIAN_AC) because iOS only starts audio in a
+//      gesture.
+// dist/standalone.html is unchanged in shape: still one offline file.
+// Before the game stylesheet arrives the page needs only its backdrop.
+const WEB_BASE_CSS = '*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#070a16}';
+const WEB_GATE_CSS =
+  '#kj-gate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,14,28,.78)}' +
+  '.ps-plate{background:#1b2236;border:3px solid #8d9bbf;border-radius:6px;padding:28px 34px;text-align:center;color:#f4f1e6;font-family:PtGalmuri,monospace;box-shadow:0 8px 40px rgba(0,0,0,.5);max-width:86vw}' +
+  '.ps-title{font-size:26px;letter-spacing:2px;margin:0 0 4px}.ps-sub{font-size:14px;opacity:.85;margin:0 0 20px}' +
+  '.ps-btn{font-family:inherit;font-size:14px;color:#f4f1e6;background:#2c3a63;border:2px solid #8d9bbf;border-radius:4px;padding:10px 16px;cursor:pointer;min-height:44px;min-width:44px}' +
+  '.ps-btn:hover,.ps-btn:focus-visible{background:#3d4f88;outline:2px solid #f4d35e}' +
+  '.ps-play{font-size:20px;padding:14px 44px}.ps-play:disabled{cursor:progress;opacity:.8}';
+
+function webGateHtml() {
+  return '<div id="kj-gate" role="dialog" aria-label="Start"><div class="ps-plate">' +
+    '<h1 class="ps-title">KIAN\'S JOURNEY</h1><p class="ps-sub">An original Kin-taming adventure</p>' +
+    '<button id="kj-play" class="ps-btn ps-play" type="button">PLAY</button></div></div>\n' +
+    '<noscript><p style="position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#f4f1e6">Kian\'s Journey needs JavaScript turned on.</p></noscript>\n';
+}
+
+// Conservative CSS minifier for the web edition's stylesheet: drops
+// comments and the whitespace around braces and semicolons only (never
+// inside selectors or values, where a space can be meaningful).
+function minifyCss(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s*\n\s*/g, ' ')
+    .replace(/\s*([{};])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+}
+
+// The game stylesheet the web edition loads with the game: all four
+// faces plus the full shell CSS (identical rules to the standalone file).
+export function webGameCss() { return minifyCss(FONT_FACE_CSS + SHELL_CSS); }
+
+function webLoaderScript(web) {
+  const js = `(function(){
+var JS=${JSON.stringify(web.js)},CSS=${JSON.stringify(web.css)},W=window,D=document;
+W.__KIAN_DEFERRED=true;
+var gate=D.getElementById("kj-gate"),btn=D.getElementById("kj-play"),warm=null,booting=false;
+try{btn.focus();}catch(e){}
+function pre(url){return new Promise(function(done){var l=D.createElement("link");
+if(l.relList&&l.relList.supports&&l.relList.supports("prefetch")){l.rel="prefetch";l.href=url;l.onload=l.onerror=function(){done();};D.head.appendChild(l);}
+else if(W.fetch){fetch(url).then(function(r){return r.arrayBuffer();}).then(done,done);}else done();});}
+function fetchGame(){if(!warm)warm=Promise.all([pre(CSS),pre(JS)]);return warm;}
+function boot(){if(booting)return;booting=true;fetchGame().then(function(){
+var l=D.createElement("link");l.rel="stylesheet";l.href=CSS;
+l.onload=l.onerror=function(){var s=D.createElement("script");s.src=JS;
+s.onload=function(){if(gate&&gate.parentNode)gate.parentNode.removeChild(gate);};
+s.onerror=function(){booting=false;btn.disabled=false;btn.textContent="RETRY";};
+D.body.appendChild(s);};D.head.appendChild(l);});}
+var EV=["pointerdown","pointermove","keydown","touchstart","wheel"];
+function wake(){for(var i=0;i<EV.length;i++)removeEventListener(EV[i],wake,true);boot();}
+for(var i=0;i<EV.length;i++)addEventListener(EV[i],wake,{capture:true,passive:true});
+btn.addEventListener("click",function(){
+if(!W.__KIAN_AC){var AC=W.AudioContext||W.webkitAudioContext;if(AC){try{W.__KIAN_AC=new AC();}catch(e){}}}
+W.__KIAN_PLAY=true;btn.disabled=true;btn.textContent="LOADING";boot();});
+function idle(){(W.requestIdleCallback||function(f){setTimeout(f,1);})(fetchGame,{timeout:2000});}
+function afterPaint(){requestAnimationFrame(function(){requestAnimationFrame(idle);});}
+if(D.readyState==="complete")afterPaint();else addEventListener("load",afterPaint);
+})();`;
+  return '<script>' + js.replace(/\n/g, '') + '</script>';
+}
+
+function shellHtml({ gameJs, inline, webSrc }) {
   const scriptTag = inline
     ? '<script>\n' + gameJs + '\n</script>'
     : '<script src="game.js"></script>';
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
-    '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">\n' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
+    FAVICON_LINK +
     '<title>KIAN\'S JOURNEY — An Original Kin-Taming Adventure</title>\n' +
     '<meta name="description" content="Kian\'s Journey — an original creature-catching web game by Naman Parmar. Explore 64 towns across four regions, catch and train 493 Kin, and play free in your browser. Original code, art, and audio.">\n' +
     '<meta property="og:type" content="website">\n' +
@@ -919,11 +1015,12 @@ function shellHtml({ gameJs, inline }) {
     '<meta name="twitter:image" content="https://nx9161.github.io/ashs-journey/cover.png">\n' +
     '<meta name="twitter:image:alt" content="Kian\'s Journey — original title keyart: Kian and Voltik on a hill path at dawn.">\n' +
     '<link rel="canonical" href="https://nx9161.github.io/ashs-journey/">\n' +
-    '<style>' + FONT_FACE_CSS + SHELL_CSS + '</style>\n</head>\n<body>\n' +
-    '<div id="bootveil"><div class="veil-plate"><div class="veil-title">KIAN\'S JOURNEY</div><div class="veil-rule"></div><div class="veil-sub">LOADING</div></div></div>\n' +
-    '<script>(function(){var v=document.getElementById("bootveil");if(!v)return;var done=false;function hide(){if(done)return;done=true;v.classList.add("hide");setTimeout(function(){if(v.parentNode)v.parentNode.removeChild(v);},700);}function arm(){var t=setTimeout(hide,2500);if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){clearTimeout(t);setTimeout(hide,350);});}}if(document.readyState==="complete")arm();else addEventListener("load",arm);})();</script>\n' +
+    (webSrc ? webFontScript() : '') +
+    '<style>' + (webSrc ? WEB_BASE_CSS + WEB_GATE_CSS : FONT_FACE_CSS + SHELL_CSS) + '</style>\n</head>\n<body>\n' +
+    (webSrc ? webGateHtml(webSrc) : '<div id="bootveil"><div class="veil-plate"><div class="veil-title">KIAN\'S JOURNEY</div><div class="veil-rule"></div><div class="veil-sub">LOADING</div></div></div>\n' +
+    '<script>(function(){var v=document.getElementById("bootveil");if(!v)return;var done=false;function hide(){if(done)return;done=true;v.classList.add("hide");setTimeout(function(){if(v.parentNode)v.parentNode.removeChild(v);},700);}function arm(){var t=setTimeout(hide,2500);if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){clearTimeout(t);setTimeout(hide,350);});}}if(document.readyState==="complete")arm();else addEventListener("load",arm);})();</script>\n') +
     '<div id="stage"><div id="hudband"></div><div id="screenwrap"><canvas id="game"></canvas></div><div id="ctlband"></div></div>\n<div id="ui"></div>\n' +
-    scriptTag + '\n</body>\n</html>\n';
+    (webSrc ? webLoaderScript(webSrc) : scriptTag) + '\n</body>\n</html>\n';
 }
 
 // Command Deck (ADR-023): the owner dashboard page + client, generated for
@@ -961,7 +1058,11 @@ function zeroNetworkGate(js, label) {
 async function main() {
   const TARGETS = ['guest', 'personal'];
   const explicit = TARGETS.filter((t) => process.argv.includes('--target=' + t));
-  const want = (t) => explicit.length === 0 || explicit.includes(t);
+  // --target=web is opt-in (the Pages workflow asks for it): it never runs
+  // in a bare `node scripts/build.mjs`, so the gates that build both
+  // shipped bundles see exactly the outputs they always did.
+  const wantWeb = process.argv.includes('--target=web');
+  const want = (t) => (explicit.length === 0 && !wantWeb) || explicit.includes(t);
   await validateData();
 
   fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
@@ -979,6 +1080,28 @@ async function main() {
       .replace('</body>', '<!-- contentHash:' + ghash + ' -->\n</body>');
     fs.writeFileSync(path.join(ROOT, 'dist', 'standalone.html'), standalone);
     console.log('dist/standalone.html: ' + Buffer.byteLength(standalone) + ' bytes (zero-network gate: PASS)');
+  }
+
+  if (wantWeb) {
+    // Web edition (GitHub Pages): the guest game JS as its own file behind
+    // the light Play-gate page (see WEB_GATE_CSS above). The file name
+    // carries the content hash so a new deploy is never mixed with a
+    // cached older game file.
+    const webJs = guestJs || buildGameJs({ edition: 'guest' });
+    zeroNetworkGate(webJs, 'web');
+    const whash = crypto.createHash('sha256').update(webJs).digest('hex');
+    const webDir = path.join(ROOT, 'dist', 'web');
+    fs.rmSync(webDir, { recursive: true, force: true });
+    fs.mkdirSync(webDir, { recursive: true });
+    const src = 'game-' + whash.slice(0, 12) + '.js';
+    fs.writeFileSync(path.join(webDir, src), webJs);
+    const css = webGameCss();
+    const cssName = 'game-' + crypto.createHash('sha256').update(css).digest('hex').slice(0, 12) + '.css';
+    fs.writeFileSync(path.join(webDir, cssName), css);
+    const webHtml = shellHtml({ webSrc: { js: src, css: cssName } })
+      .replace('</body>', '<!-- contentHash:' + whash + ' -->\n</body>');
+    fs.writeFileSync(path.join(webDir, 'index.html'), webHtml);
+    console.log('dist/web/index.html (' + Buffer.byteLength(webHtml) + ' bytes) + ' + src + ' (' + Buffer.byteLength(webJs) + ' bytes, zero-network gate: PASS)');
   }
 
   if (want('personal')) {

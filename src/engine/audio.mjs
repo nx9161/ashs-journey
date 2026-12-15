@@ -133,9 +133,14 @@ export class AudioEngine {
     if (this._unlocked) { this.resume(); return; }
     const Ctor = AC || (typeof AudioContext !== 'undefined' ? AudioContext
       : (typeof webkitAudioContext !== 'undefined' ? webkitAudioContext : null));
-    if (!Ctor) return; // headless: stay silent, never throw
+    // Web edition: the page's Play gate creates the context inside the
+    // player's tap (iOS only lets audio start within a gesture) before this
+    // bundle has loaded, and hands it over here.
+    const pre = !AC && typeof window !== 'undefined' ? window.__KIAN_AC : null;
+    if (!Ctor && !pre) return; // headless: stay silent, never throw
     try {
-      this.ctx = new Ctor();
+      if (pre) { window.__KIAN_AC = null; this.ctx = pre; if (pre.state === 'suspended' && pre.resume) pre.resume(); }
+      else this.ctx = new Ctor();
       this.master = this.ctx.createGain();
       this.master.gain.value = this.muted ? 0 : 1;
       this.musicBus = this.ctx.createGain();
