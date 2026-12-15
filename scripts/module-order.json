@@ -83,6 +83,7 @@
  "src/game/johto-actors.mjs",
  "src/game/storage-systems.mjs",
  "src/game/player-shell.mjs",
+ "src/game/fps-overlay.mjs",
  "src/game/main.mjs",
  "src/game/dex-menus.mjs",
  "src/game/main-systems.mjs",

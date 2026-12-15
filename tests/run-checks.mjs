@@ -53,7 +53,7 @@ const GROUPS = {
     T('quest-integrity-checks.mjs'),
     T('rejuv-phase1-checks.mjs'), T('rejuv-phase2-checks.mjs'),
     T('rejuv-phase3-checks.mjs'), T('rejuv-phase4-checks.mjs'),
-    T('rejuv-phase5-checks.mjs'), T('rejuv-phase6-checks.mjs'), T('hd-light-checks.mjs'),
+    T('rejuv-phase5-checks.mjs'), T('rejuv-phase6-checks.mjs'), T('hd-light-checks.mjs'), T('fps-overlay-checks.mjs'),
     T('qa-changed-flows.mjs'), T('save-resilience-checks.mjs'),
     T('seasons-checks.mjs'),
     T('sinnoh-checks.mjs'), T('sinnoh-legendary-checks.mjs'),
