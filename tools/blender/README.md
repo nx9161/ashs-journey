@@ -21,6 +21,7 @@ The Cycles CPU render of the lamp takes about one second at 256x256.
 ## Findings (measured by looking at the output, not assumed)
 - At 16x16 the Blender lamp is worse than the existing hand-authored `tile-lamp`: the lantern glow shrinks to a few pixels and the pole becomes a thin line. The existing art was kept.
 - Median-cut quantizing loses small bright accents (the gold lantern became grey). Palette-locking fixes colour but not silhouette.
+- At 32x48 the same render looks good (`lamp32-preview.png`, 9 colours): gold glowing lantern, shaded pole, roof and finial. Measured by viewing the output, one asset only.
 - So the technique is not for 16 px tiles. It is for larger assets (32 px props, 64 px battle sprites, cutscene panels) and for lighting data (normal and depth maps) the planned WebGL renderer can use.
 
 ## Rules for any asset made here
