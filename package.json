@@ -4,7 +4,7 @@
   "private": true,
   "description": "KIAN'S JOURNEY — an original creature-catching web game by Naman Parmar. Serverless API: better-auth accounts + cloud saves. Client game remains zero-dependency.",
   "dependencies": {
-    "better-auth": "1.7.10",
+    "better-auth": "1.7.16",
     "pg": "8.23.1",
     "@node-rs/argon2": "2.2.2"
   }
